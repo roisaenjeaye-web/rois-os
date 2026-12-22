@@ -13,6 +13,7 @@ class RoisMessageBuilder
 {
     public function __construct(
         protected BudgetService $budget,
+        protected StudentLifeService $studentLife,
     ) {}
 
     /**
@@ -48,7 +49,7 @@ class RoisMessageBuilder
             $deadline = $task->deadline->timezone('Asia/Jakarta');
             $isOverdue = $deadline->isPast();
             $badge = $isOverdue ? '🔴' : ($deadline->isToday() ? '🟠' : '🟡');
-            $sourceLabel = $task->source === Task::SOURCE_KULIAH ? 'Kuliah' : 'Pribadi';
+            $sourceLabel = $task->sourceLabel();
 
             $line = sprintf(
                 '%s <b>#%d</b> [%s] %s — <code>%s WIB</code>',
@@ -244,6 +245,12 @@ class RoisMessageBuilder
             }
         }
 
+        $kingdomSummary = $this->studentLife->getKingdomSummary($today);
+        if ($kingdomSummary['open_count'] > 0) {
+            $lines[] = '';
+            $lines[] = "👑 <b>Kingdom Jockey:</b> {$kingdomSummary['open_count']} order aktif menunggu proses.";
+        }
+
         return [
             'text' => implode("\n", $lines),
             'reply_markup' => $buttons !== [] ? ['inline_keyboard' => $buttons] : null,
@@ -268,7 +275,7 @@ class RoisMessageBuilder
             $lines[] = sprintf(
                 '⏰ <b>#%d</b> [%s] %s — <code>%s WIB</code>',
                 $task->id,
-                $task->source === Task::SOURCE_KULIAH ? 'Kuliah' : 'Pribadi',
+                $task->sourceLabel(),
                 TelegramService::escape($task->title),
                 $deadline->format('d M H:i')
             );
@@ -439,6 +446,96 @@ class RoisMessageBuilder
         $lines[] = '';
         $lines[] = '✅ <b>Produktivitas Tugas</b>';
         $lines[] = "• Tugas Selesai Minggu Ini: <b>{$completedTasks}</b>";
+
+        $lifestyle = $this->studentLife->getLifestyleSummary($end)['week'];
+        $lines[] = '';
+        $lines[] = '🏋️ <b>Life Balance Minggu Ini</b>';
+        $lines[] = "• Workout: <b>{$lifestyle['workout_sessions']}x</b> ({$lifestyle['workout_minutes']} menit)";
+        $lines[] = "• Gaming: <b>{$lifestyle['gaming_sessions']}x</b> ({$lifestyle['gaming_minutes']} menit)";
+
+        $kingdom = $this->studentLife->getKingdomSummary($end);
+        if ($kingdom['week_amount'] > 0 || $kingdom['open_count'] > 0) {
+            $lines[] = '';
+            $lines[] = '👑 <b>Kingdom Jockey</b>';
+            $lines[] = '• Omzet Minggu Ini: <b>Rp '.number_format($kingdom['week_amount'], 0, ',', '.')."</b> ({$kingdom['open_count']} order aktif)";
+        }
+
+        $goalsSummary = $this->studentLife->getGoalsSummary();
+        if ($goalsSummary['active_count'] > 0 || $goalsSummary['completed_count'] > 0) {
+            $lines[] = '';
+            $lines[] = '🎯 <b>Goals Uang &amp; Ilmu</b>';
+            $lines[] = "• Aktif: <b>{$goalsSummary['active_count']}</b> | Tercapai: <b>{$goalsSummary['completed_count']}</b>";
+            if ($goalsSummary['finance_target'] > 0) {
+                $pct = round(($goalsSummary['finance_current'] / $goalsSummary['finance_target']) * 100, 1);
+                $lines[] = '• Akumulasi Tabungan/Invest: Rp '.number_format($goalsSummary['finance_current'], 0, ',', '.')." ({$pct}%)";
+            }
+        }
+
+        $attendanceWarnings = array_values(array_filter(
+            $this->studentLife->getCourseAttendanceSummary($end),
+            fn (array $course): bool => $course['is_warning']
+        ));
+        if ($attendanceWarnings !== []) {
+            $lines[] = '';
+            $lines[] = '⚠️ <b>Peringatan Absensi (&lt; 75%)</b>';
+            foreach ($attendanceWarnings as $course) {
+                $lines[] = sprintf(
+                    '• %s: <b>%.1f%%</b> (%d/%d pertemuan)',
+                    TelegramService::escape($course['course_name']),
+                    $course['attendance_pct'],
+                    $course['hadir'],
+                    $course['total_recorded']
+                );
+            }
+        }
+
+        return implode("\n", $lines);
+    }
+
+    public function buildTodayOverviewMessage(?CarbonInterface $now = null): string
+    {
+        $today = ($now ?? now('Asia/Jakarta'))->copy()->timezone('Asia/Jakarta');
+        $dayName = mb_strtolower($today->englishDayOfWeek);
+        $dayLabel = ClassSchedule::DAY_LABELS[$dayName] ?? $today->englishDayOfWeek;
+
+        $classes = ClassSchedule::query()->active()->forDay($dayName)->orderBy('start_time')->get();
+        $pendingToday = Task::query()->pending()->where('deadline', '<=', $today->copy()->endOfDay())->orderBy('deadline')->get();
+        $usage = $this->budget->getUsageSummary($today);
+        $lifestyle = $this->studentLife->getLifestyleSummary($today)['today'];
+        $kingdom = $this->studentLife->getKingdomSummary($today);
+
+        $lines = [
+            "⚡ <b>Command Center Hari Ini — {$dayLabel}, {$today->format('d M Y')}</b>",
+            '',
+            "📚 <b>Kuliah Hari Ini ({$classes->count()}):</b>",
+        ];
+
+        if ($classes->isEmpty()) {
+            $lines[] = '• Tidak ada jadwal kuliah.';
+        } else {
+            foreach ($classes as $class) {
+                $stats = $this->studentLife->getCourseStats($class->course_name, $class->id, $today);
+                $badge = $stats['attended_today'] ? '✅' : '⏳';
+                $lines[] = sprintf(
+                    '%s <code>%s-%s</code> %s (Pertemuan %d/%d)',
+                    $badge,
+                    mb_substr((string) $class->start_time, 0, 5),
+                    mb_substr((string) $class->end_time, 0, 5),
+                    TelegramService::escape($class->course_name),
+                    $stats['total_recorded'],
+                    $stats['target_meetings']
+                );
+            }
+        }
+
+        $lines[] = '';
+        $lines[] = "📝 <b>Deadline Hari Ini / Overdue:</b> {$pendingToday->count()} tugas";
+        $lines[] = '💰 <b>Sisa Budget Harian:</b> Rp '.number_format($usage['daily']['remaining'], 0, ',', '.')." ({$usage['daily']['percentage']}% terpakai)";
+        $lines[] = "🏋️ <b>Workout / Gaming Hari Ini:</b> {$lifestyle['workout_minutes']}m workout | {$lifestyle['gaming_minutes']}m gaming";
+        $lines[] = "👑 <b>Kingdom Jockey:</b> {$kingdom['open_count']} order aktif | Hari ini: {$kingdom['today_count']} event";
+
+        $goalsSummary = $this->studentLife->getGoalsSummary();
+        $lines[] = "🎯 <b>Goals:</b> {$goalsSummary['active_count']} aktif ({$goalsSummary['completed_count']} tercapai)";
 
         return implode("\n", $lines);
     }

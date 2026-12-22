@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\BudgetSetting;
 use App\Models\Cashflow;
+use App\Services\BudgetService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -228,6 +230,61 @@ class BudgetControlTest extends TestCase
         $this->assertSame(500000, $setting->weekly_limit);
         $this->assertSame(2000000, $setting->monthly_limit);
         $this->assertSame(150000, $setting->big_expense_threshold);
+    }
+
+    public function test_cashflow_diagram_and_analytics_stats_compute_series_and_render_on_dashboard(): void
+    {
+        $now = Carbon::create(2026, 12, 20, 14, 0, 0, 'Asia/Jakarta');
+        $this->travelTo($now);
+
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+
+        Cashflow::factory()->create([
+            'type' => Cashflow::TYPE_INCOME,
+            'category' => 'Gaji',
+            'amount' => 500000,
+            'logged_at' => $now->copy()->setDay(10)->setTime(9, 0),
+        ]);
+
+        Cashflow::factory()->create([
+            'type' => Cashflow::TYPE_EXPENSE,
+            'category' => 'Makan',
+            'amount' => 150000,
+            'logged_at' => $now->copy()->subDay()->setTime(10, 0),
+        ]);
+
+        Cashflow::factory()->create([
+            'type' => Cashflow::TYPE_EXPENSE,
+            'category' => 'Kopi',
+            'amount' => 50000,
+            'logged_at' => $now->copy()->setTime(11, 0),
+        ]);
+
+        $analytics = app(BudgetService::class)
+            ->getCashflowAnalytics(Cashflow::all(), $now);
+
+        $this->assertSame(500000, $analytics['stats']['month_income']);
+        $this->assertSame(200000, $analytics['stats']['month_expense']);
+        $this->assertSame(300000, $analytics['stats']['month_net']);
+        $this->assertEqualsWithDelta(60.0, $analytics['stats']['saving_rate'], 0.1);
+        $this->assertSame(10000, $analytics['stats']['avg_daily_expense']);
+        $this->assertSame(3, $analytics['stats']['tx_count_month']);
+        $this->assertSame(150000, $analytics['stats']['largest_expense']['amount']);
+        $this->assertSame('Makan', $analytics['stats']['largest_expense']['category']);
+        $this->assertSame('Makan', $analytics['top_categories'][0]['category']);
+        $this->assertSame(200000, $analytics['series']['7d']['total_expense']);
+        $this->assertSame(500000, $analytics['series']['30d']['total_income']);
+        $this->assertSame(500000, $analytics['series']['6m']['total_income']);
+
+        $this->withSession($session)
+            ->get('/dashboard?tab=cashflows')
+            ->assertOk()
+            ->assertSee('Cashflow Diagram')
+            ->assertSee('Saving Rate')
+            ->assertSee('Rata-rata / Hari')
+            ->assertSee('Alokasi Pengeluaran')
+            ->assertSee('chart.js@4.4.4/dist/chart.umd.min.js')
+            ->assertSee('cashflowDiagramCanvas');
     }
 
     protected function postOwnerMessage(string $text)

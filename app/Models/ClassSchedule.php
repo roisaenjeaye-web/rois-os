@@ -6,6 +6,7 @@ use Database\Factories\ClassScheduleFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ClassSchedule extends Model
 {
@@ -80,6 +81,14 @@ class ClassSchedule extends Model
     public function dayLabel(): string
     {
         return self::DAY_LABELS[$this->day_of_week] ?? ucfirst($this->day_of_week);
+    }
+
+    /**
+     * @return HasMany<CourseAttendance, $this>
+     */
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(CourseAttendance::class);
     }
 
     /**

@@ -7,7 +7,10 @@ use App\Models\Task;
 use App\Services\GoogleClassroomService;
 use App\Services\IcsSyncService;
 use App\Services\NotifyService;
+use App\Services\ReminderStageService;
 use App\Services\RoisMessageBuilder;
+use App\Services\StudentLifeService;
+use App\Services\TelegramService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -19,7 +22,9 @@ class CronController extends Controller
         protected NotifyService $notify,
         protected IcsSyncService $icsSync,
         protected GoogleClassroomService $googleClassroom,
+        protected StudentLifeService $studentLife,
         protected RoisMessageBuilder $messages,
+        protected ReminderStageService $reminders,
     ) {}
 
     public function run(Request $request): JsonResponse
@@ -35,12 +40,25 @@ class CronController extends Controller
 
         return match ($mode) {
             'morning' => $this->runMorning(),
+            'absen' => $this->runAbsenReminder(),
             'noon' => $this->runNoon(),
             'urgent' => $this->runUrgent(),
+            'tick', 'reminders' => $this->runTick(),
             'weekly' => $this->runWeekly(),
             'monthly' => $this->runMonthly(),
             default => response()->json(['ok' => false, 'message' => 'Invalid cron mode'], 400),
         };
+    }
+
+    protected function runTick(): JsonResponse
+    {
+        $summary = $this->reminders->processDueReminders();
+
+        return response()->json([
+            'ok' => true,
+            'mode' => 'tick',
+            ...$summary,
+        ]);
     }
 
     protected function runMorning(): JsonResponse
@@ -117,6 +135,39 @@ class CronController extends Controller
             'ok' => true,
             'mode' => 'urgent',
             'notified' => $urgentTasks->count(),
+            'telegram_sent' => (bool) ($notifyResult['telegram']['ok'] ?? false),
+            'whatsapp_sent' => (bool) ($notifyResult['whatsapp']['status'] ?? false),
+        ]);
+    }
+
+    protected function runAbsenReminder(): JsonResponse
+    {
+        $classes = $this->studentLife->findClassesStartingSoon(20);
+
+        if ($classes->isEmpty()) {
+            return response()->json([
+                'ok' => true,
+                'mode' => 'absen',
+                'notified' => 0,
+            ]);
+        }
+
+        $lines = ['⏰ <b>REMINDER ABSEN KULIAH (15 Menit)</b>', ''];
+        foreach ($classes as $class) {
+            $start = mb_substr((string) $class->start_time, 0, 5);
+            $end = mb_substr((string) $class->end_time, 0, 5);
+            $room = ! empty($class->room_or_link) ? ' — '.TelegramService::escape($class->room_or_link) : '';
+            $lines[] = "• <code>{$start}-{$end}</code> <b>".TelegramService::escape($class->course_name)."</b>{$room}";
+        }
+        $lines[] = '';
+        $lines[] = 'Ketik <code>/absen hadir</code> setelah melakukan presensi.';
+
+        $notifyResult = $this->notify->send(implode("\n", $lines), 'urgent');
+
+        return response()->json([
+            'ok' => true,
+            'mode' => 'absen',
+            'notified' => $classes->count(),
             'telegram_sent' => (bool) ($notifyResult['telegram']['ok'] ?? false),
             'whatsapp_sent' => (bool) ($notifyResult['whatsapp']['status'] ?? false),
         ]);

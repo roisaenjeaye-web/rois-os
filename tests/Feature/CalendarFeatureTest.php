@@ -192,4 +192,70 @@ class CalendarFeatureTest extends TestCase
         $parsed = app(IcsSyncService::class)->parseEvents($body);
         $this->assertCount(2, $parsed);
     }
+
+    public function test_calendar_share_endpoint_generates_agenda_and_free_slots_for_date_range_and_renders_ui(): void
+    {
+        $this->getJson('/dashboard/calendar-share')->assertStatus(401);
+
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+
+        ClassSchedule::factory()->create([
+            'day_of_week' => 'monday',
+            'course_name' => 'Algoritma Lanjut',
+            'start_time' => '08:00:00',
+            'end_time' => '10:00:00',
+            'room_or_link' => 'R.302',
+            'is_active' => true,
+        ]);
+
+        Task::factory()->create([
+            'title' => 'Laporan Akhir',
+            'source' => Task::SOURCE_KULIAH,
+            'deadline' => '2026-12-22 23:59:00',
+            'status' => Task::STATUS_PENDING,
+        ]);
+
+        BettaSchedule::factory()->create([
+            'tank_name' => 'Tank Rahasia',
+            'activity' => 'ganti_air',
+            'schedule_type' => BettaSchedule::TYPE_WEEKLY,
+            'schedule_value' => 'monday',
+            'is_active' => true,
+        ]);
+
+        $agendaResponse = $this->withSession($session)
+            ->getJson('/dashboard/calendar-share?start_date=2026-12-21&end_date=2026-12-23&modules=schedule,task&mode=agenda')
+            ->assertOk()
+            ->assertJson(['ok' => true, 'start' => '2026-12-21', 'end' => '2026-12-23', 'mode' => 'agenda', 'event_count' => 2]);
+
+        $agendaText = (string) $agendaResponse->json('text');
+        $this->assertStringContainsString('*Jadwal Rois (21 Des 2026 - 23 Des 2026 WIB)*', $agendaText);
+        $this->assertStringContainsString('*Senin, 21 Des 2026*', $agendaText);
+        $this->assertStringContainsString('08:00 - 10:00 WIB | [Kuliah] Algoritma Lanjut (R.302)', $agendaText);
+        $this->assertStringContainsString('*Selasa, 22 Des 2026*', $agendaText);
+        $this->assertStringContainsString('23:59 WIB | [Tugas Kuliah] Laporan Akhir', $agendaText);
+        $this->assertStringNotContainsString('Tank Rahasia', $agendaText);
+        $this->assertStringStartsWith('https://wa.me/?text=', (string) $agendaResponse->json('whatsapp_url'));
+
+        $freeResponse = $this->withSession($session)
+            ->getJson('/dashboard/calendar-share?start_date=2026-12-21&end_date=2026-12-22&modules=schedule,task&mode=free')
+            ->assertOk()
+            ->assertJson(['ok' => true, 'mode' => 'free']);
+
+        $freeText = (string) $freeResponse->json('text');
+        $this->assertStringContainsString('*Ketersediaan Waktu Rois (21 Des 2026 - 22 Des 2026 WIB)*', $freeText);
+        $this->assertStringContainsString('- Luang: 07:00 - 08:00, 10:00 - 22:00 WIB', $freeText);
+        $this->assertStringContainsString('- Sibuk: 08:00-10:00 (Algoritma Lanjut)', $freeText);
+        $this->assertStringContainsString('- Luang: 07:00 - 22:00 WIB (Kosong seharian)', $freeText);
+
+        $this->withSession($session)
+            ->get('/dashboard?tab=calendar')
+            ->assertOk()
+            ->assertSee('Salin Jadwal untuk WhatsApp')
+            ->assertSee('shareStartDate')
+            ->assertSee('shareEndDate')
+            ->assertSee('waSharePreview')
+            ->assertSee('Salin Teks WA')
+            ->assertSee('waDirectSendBtn');
+    }
 }

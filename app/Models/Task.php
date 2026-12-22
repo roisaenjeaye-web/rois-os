@@ -16,6 +16,20 @@ class Task extends Model
 
     public const SOURCE_PRIBADI = 'pribadi';
 
+    public const SOURCE_JANJI = 'janji';
+
+    public const SOURCE_URGENT = 'urgent';
+
+    /**
+     * @var array<string, string>
+     */
+    public const SOURCES = [
+        self::SOURCE_KULIAH => 'Kuliah',
+        self::SOURCE_PRIBADI => 'Pribadi',
+        self::SOURCE_JANJI => 'Janji',
+        self::SOURCE_URGENT => 'Urgent',
+    ];
+
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_DONE = 'done';
@@ -31,6 +45,8 @@ class Task extends Model
         'status',
         'link',
         'reminded_level',
+        'reminded_stage',
+        'last_reminded_at',
     ];
 
     /**
@@ -41,7 +57,13 @@ class Task extends Model
         return [
             'deadline' => 'datetime',
             'reminded_level' => 'integer',
+            'last_reminded_at' => 'datetime',
         ];
+    }
+
+    public function sourceLabel(): string
+    {
+        return self::SOURCES[$this->source] ?? ucfirst((string) $this->source);
     }
 
     /**

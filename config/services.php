@@ -46,6 +46,12 @@ return [
         'base_url' => env('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
     ],
 
+    'deepseek' => [
+        'api_key' => env('DEEPSEEK_API_KEY'),
+        'base_url' => env('DEEPSEEK_BASE_URL', 'https://api.deepseek.com/v1'),
+        'model' => env('DEEPSEEK_DIRECT_MODEL', 'deepseek-chat'),
+    ],
+
     'rois' => [
         'cron_secret' => env('CRON_SECRET'),
         'campus_ics_url' => env('CAMPUS_ICS_URL'),
@@ -63,6 +69,12 @@ return [
         'token' => env('FONNTE_TOKEN'),
         'owner_number' => env('WA_OWNER_NUMBER'),
         'morning_briefing' => filter_var(env('WA_MORNING_BRIEFING', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
+    'kingdom_jockey' => [
+        'url' => env('KINGDOM_JOCKEY_URL'),
+        'admin_url' => env('KINGDOM_JOCKEY_ADMIN_URL'),
+        'webhook_secret' => env('KINGDOM_JOCKEY_WEBHOOK_SECRET'),
     ],
 
 ];

@@ -14,6 +14,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware([OwnerAuthMiddleware::class])->prefix('dashboard')->name('dashboard')->group(function (): void {
     Route::get('/', [DashboardController::class, 'index']);
     Route::get('/calendar-events', [DashboardController::class, 'calendarEvents'])->name('.calendar-events');
+    Route::get('/calendar-share', [DashboardController::class, 'calendarShare'])->name('.calendar-share');
+    Route::post('/reminders/tick', [DashboardController::class, 'tickReminders'])->name('.reminders.tick');
     Route::post('/sync-ics', [DashboardController::class, 'syncIcs'])->name('.sync-ics');
 
     Route::post('/tasks', [DashboardController::class, 'storeTask'])->name('.tasks.store');
@@ -45,4 +47,20 @@ Route::middleware([OwnerAuthMiddleware::class])->prefix('dashboard')->name('dash
     Route::post('/notes', [DashboardController::class, 'storeNote'])->name('.notes.store');
     Route::put('/notes/{note}', [DashboardController::class, 'updateNote'])->name('.notes.update');
     Route::delete('/notes/{note}', [DashboardController::class, 'destroyNote'])->name('.notes.destroy');
+
+    Route::post('/attendance', [DashboardController::class, 'storeAttendance'])->name('.attendance.store');
+    Route::delete('/attendance/{attendance}', [DashboardController::class, 'destroyAttendance'])->name('.attendance.destroy');
+
+    Route::post('/lifestyle', [DashboardController::class, 'storeLifestyle'])->name('.lifestyle.store');
+    Route::delete('/lifestyle/{lifestyle}', [DashboardController::class, 'destroyLifestyle'])->name('.lifestyle.destroy');
+
+    Route::post('/kingdom', [DashboardController::class, 'storeKingdom'])->name('.kingdom.store');
+    Route::patch('/kingdom/{kingdom}/toggle', [DashboardController::class, 'toggleKingdom'])->name('.kingdom.toggle');
+    Route::delete('/kingdom/{kingdom}', [DashboardController::class, 'destroyKingdom'])->name('.kingdom.destroy');
+
+    Route::post('/goals', [DashboardController::class, 'storeGoal'])->name('.goals.store');
+    Route::put('/goals/{goal}', [DashboardController::class, 'updateGoal'])->name('.goals.update');
+    Route::patch('/goals/{goal}/progress', [DashboardController::class, 'addGoalProgress'])->name('.goals.progress');
+    Route::delete('/goals/{goal}', [DashboardController::class, 'destroyGoal'])->name('.goals.destroy');
+    Route::post('/ai-coach', [DashboardController::class, 'askAiCoach'])->name('.ai-coach');
 });

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\BudgetSetting;
 use App\Models\Cashflow;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
@@ -141,6 +142,153 @@ class BudgetService
         }
 
         return 'normal';
+    }
+
+    /**
+     * @param  Collection<int, Cashflow>  $allCashflows
+     * @return array<string, mixed>
+     */
+    public function getCashflowAnalytics(Collection $allCashflows, ?CarbonInterface $now = null): array
+    {
+        $target = ($now ?? now('Asia/Jakarta'))->copy()->timezone('Asia/Jakarta');
+        $monthStart = $target->copy()->startOfMonth();
+        $monthEnd = $target->copy()->endOfMonth();
+
+        $byDate = [];
+        $byMonth = [];
+
+        foreach ($allCashflows as $item) {
+            $logged = $item->logged_at->copy()->timezone('Asia/Jakarta');
+            $dayKey = $logged->format('Y-m-d');
+            $monthKey = $logged->format('Y-m');
+            $bucketType = $item->type === Cashflow::TYPE_INCOME ? 'income' : 'expense';
+
+            $byDate[$dayKey][$bucketType] = ($byDate[$dayKey][$bucketType] ?? 0) + (int) $item->amount;
+            $byMonth[$monthKey][$bucketType] = ($byMonth[$monthKey][$bucketType] ?? 0) + (int) $item->amount;
+        }
+
+        $series7d = $this->buildDailySeries($byDate, $target, 7, 'd M');
+        $series30d = $this->buildDailySeries($byDate, $target, 30, 'd/m');
+        $series6m = $this->buildMonthlySeries($byMonth, $target, 6);
+
+        $monthItems = $allCashflows->filter(
+            fn (Cashflow $item): bool => $item->logged_at->copy()->timezone('Asia/Jakarta')->betweenIncluded($monthStart, $monthEnd)
+        );
+        $monthExpenses = $monthItems->where('type', Cashflow::TYPE_EXPENSE);
+
+        $monthIncome = (int) $monthItems->where('type', Cashflow::TYPE_INCOME)->sum('amount');
+        $monthExpense = (int) $monthExpenses->sum('amount');
+        $savingRate = $monthIncome > 0
+            ? round((($monthIncome - $monthExpense) / $monthIncome) * 100, 1)
+            : 0.0;
+        $avgDailyExpense = (int) round($monthExpense / max(1, $target->day));
+
+        $largest = $monthExpenses->sortByDesc('amount')->first();
+        $palette = ['#3A86C8', '#2BA878', '#D98E2B', '#6D74C7', '#D35A5A'];
+
+        $topCategories = $monthExpenses
+            ->groupBy('category')
+            ->map(fn (Collection $rows, string $category): array => [
+                'category' => $category,
+                'amount' => (int) $rows->sum('amount'),
+                'count' => $rows->count(),
+            ])
+            ->sortByDesc('amount')
+            ->values()
+            ->take(5)
+            ->map(function (array $row, int $idx) use ($monthExpense, $palette): array {
+                $row['percentage'] = $monthExpense > 0
+                    ? round(($row['amount'] / $monthExpense) * 100, 1)
+                    : 0.0;
+                $row['color'] = $palette[$idx % count($palette)];
+
+                return $row;
+            })
+            ->all();
+
+        return [
+            'series' => [
+                '7d' => $series7d,
+                '30d' => $series30d,
+                '6m' => $series6m,
+            ],
+            'stats' => [
+                'month_income' => $monthIncome,
+                'month_expense' => $monthExpense,
+                'month_net' => $monthIncome - $monthExpense,
+                'saving_rate' => $savingRate,
+                'avg_daily_expense' => $avgDailyExpense,
+                'tx_count_month' => $monthItems->count(),
+                'largest_expense' => $largest !== null ? [
+                    'amount' => (int) $largest->amount,
+                    'category' => $largest->category,
+                    'notes' => $largest->notes,
+                ] : null,
+            ],
+            'top_categories' => $topCategories,
+        ];
+    }
+
+    /**
+     * @param  array<string, array{income?: int, expense?: int}>  $byDate
+     * @return array{labels: list<string>, income: list<int>, expense: list<int>, total_income: int, total_expense: int, net: int}
+     */
+    protected function buildDailySeries(array $byDate, Carbon $end, int $days, string $labelFormat): array
+    {
+        $labels = [];
+        $income = [];
+        $expense = [];
+
+        for ($i = $days - 1; $i >= 0; $i--) {
+            $day = $end->copy()->subDays($i);
+            $key = $day->format('Y-m-d');
+            $labels[] = $day->format($labelFormat);
+            $income[] = (int) ($byDate[$key]['income'] ?? 0);
+            $expense[] = (int) ($byDate[$key]['expense'] ?? 0);
+        }
+
+        $totalIncome = array_sum($income);
+        $totalExpense = array_sum($expense);
+
+        return [
+            'labels' => $labels,
+            'income' => $income,
+            'expense' => $expense,
+            'total_income' => $totalIncome,
+            'total_expense' => $totalExpense,
+            'net' => $totalIncome - $totalExpense,
+        ];
+    }
+
+    /**
+     * @param  array<string, array{income?: int, expense?: int}>  $byMonth
+     * @return array{labels: list<string>, income: list<int>, expense: list<int>, total_income: int, total_expense: int, net: int}
+     */
+    protected function buildMonthlySeries(array $byMonth, Carbon $end, int $months): array
+    {
+        $labels = [];
+        $income = [];
+        $expense = [];
+
+        for ($i = $months - 1; $i >= 0; $i--) {
+            $month = $end->copy()->subMonthsNoOverflow($i)->startOfMonth();
+            $key = $month->format('Y-m');
+            $labels[] = $month->format('M Y');
+            $income[] = (int) ($byMonth[$key]['income'] ?? 0);
+            $expense[] = (int) ($byMonth[$key]['expense'] ?? 0);
+        }
+
+        $totalIncome = array_sum($income);
+        $totalExpense = array_sum($expense);
+
+        return [
+            'labels' => $labels,
+            'income' => $income,
+            'expense' => $expense,
+            'total_income' => $totalIncome,
+            'total_expense' => $totalExpense,
+            'net' => $totalIncome - $totalExpense,
+        ];
     }
 
     public function sumExpensesBetween(CarbonInterface $start, CarbonInterface $end): int

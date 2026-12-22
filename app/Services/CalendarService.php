@@ -38,6 +38,274 @@ class CalendarService
     ];
 
     /**
+     * @var array<string, string>
+     */
+    private const ID_DAYS = [
+        'monday' => 'Senin',
+        'tuesday' => 'Selasa',
+        'wednesday' => 'Rabu',
+        'thursday' => 'Kamis',
+        'friday' => 'Jumat',
+        'saturday' => 'Sabtu',
+        'sunday' => 'Minggu',
+    ];
+
+    /**
+     * @var array<int, string>
+     */
+    private const ID_MONTHS = [
+        1 => 'Jan',
+        2 => 'Feb',
+        3 => 'Mar',
+        4 => 'Apr',
+        5 => 'Mei',
+        6 => 'Jun',
+        7 => 'Jul',
+        8 => 'Agu',
+        9 => 'Sep',
+        10 => 'Okt',
+        11 => 'Nov',
+        12 => 'Des',
+    ];
+
+    /**
+     * @param  list<string>  $modules
+     * @return array{start: string, end: string, mode: string, event_count: int, text: string, whatsapp_url: string}
+     */
+    public function buildShareSummary(
+        Carbon $rangeStart,
+        Carbon $rangeEnd,
+        array $modules = ['schedule', 'task'],
+        string $mode = 'agenda',
+    ): array {
+        $start = $rangeStart->copy()->timezone('Asia/Jakarta')->startOfDay();
+        $end = $rangeEnd->copy()->timezone('Asia/Jakarta')->endOfDay();
+
+        if ($end->lt($start)) {
+            $end = $start->copy()->endOfDay();
+        }
+
+        if ($start->diffInDays($end) > 95) {
+            $end = $start->copy()->addDays(95)->endOfDay();
+        }
+
+        $now = now('Asia/Jakarta');
+        $allowedModules = ['schedule', 'task', 'betta'];
+        $selectedModules = array_values(array_intersect($allowedModules, $modules));
+        if ($selectedModules === []) {
+            $selectedModules = ['schedule', 'task'];
+        }
+
+        $normalizedMode = in_array($mode, ['agenda', 'free'], true) ? $mode : 'agenda';
+
+        $schedules = in_array('schedule', $selectedModules, true)
+            ? ClassSchedule::query()->active()->orderBy('start_time')->get()
+            : collect();
+
+        $tasksByDate = in_array('task', $selectedModules, true)
+            ? Task::query()
+                ->pending()
+                ->whereBetween('deadline', [$start, $end])
+                ->orderBy('deadline')
+                ->get()
+                ->groupBy(fn (Task $task): string => $task->deadline->copy()->timezone('Asia/Jakarta')->format('Y-m-d'))
+            : collect();
+
+        $bettaByDate = [];
+        if (in_array('betta', $selectedModules, true)) {
+            $bettaSchedules = BettaSchedule::query()->active()->orderBy('id')->get();
+            foreach ($bettaSchedules as $betta) {
+                foreach ($this->projectBettaDates($betta, $start, $end, $now) as $date) {
+                    $bettaByDate[$date->format('Y-m-d')][] = $betta;
+                }
+            }
+        }
+
+        $rangeLabel = $start->isSameDay($end)
+            ? $this->formatIndonesianDate($start)
+            : $this->formatIndonesianDate($start, false).' - '.$this->formatIndonesianDate($end, false);
+
+        $daysCount = (int) $start->copy()->startOfDay()->diffInDays($end->copy()->startOfDay()) + 1;
+        $showEmptyDays = $daysCount <= 14;
+        $eventCount = 0;
+
+        $lines = [];
+        $lines[] = $normalizedMode === 'free'
+            ? "*Ketersediaan Waktu Rois ({$rangeLabel} WIB)*"
+            : "*Jadwal Rois ({$rangeLabel} WIB)*";
+
+        if ($normalizedMode === 'free') {
+            $lines[] = 'Rentang cek harian: 07:00 - 22:00 WIB';
+        }
+
+        $hasAnyDayBlock = false;
+        $period = CarbonPeriod::create($start->copy()->startOfDay(), $end->copy()->startOfDay());
+
+        foreach ($period as $day) {
+            $dateKey = $day->format('Y-m-d');
+            $dayName = mb_strtolower($day->englishDayOfWeek);
+
+            $daySchedules = $schedules->filter(fn (ClassSchedule $item): bool => $item->day_of_week === $dayName)->values();
+            $dayTasks = $tasksByDate->get($dateKey, collect());
+            $dayBettas = $bettaByDate[$dateKey] ?? [];
+
+            $dayItemCount = $daySchedules->count() + $dayTasks->count() + count($dayBettas);
+            $eventCount += $dayItemCount;
+
+            if ($normalizedMode === 'agenda' && ! $showEmptyDays && $dayItemCount === 0) {
+                continue;
+            }
+
+            if ($normalizedMode === 'free' && ! $showEmptyDays && $daySchedules->isEmpty() && $dayTasks->isEmpty()) {
+                continue;
+            }
+
+            $hasAnyDayBlock = true;
+            $lines[] = '';
+            $lines[] = '*'.$this->formatIndonesianDate($day).'*';
+
+            if ($normalizedMode === 'free') {
+                $busyIntervals = [];
+                $busyLabels = [];
+
+                foreach ($daySchedules as $cls) {
+                    $startStr = mb_substr((string) $cls->start_time, 0, 5);
+                    $endStr = mb_substr((string) $cls->end_time, 0, 5);
+                    $busyLabels[] = "{$startStr}-{$endStr} ({$cls->course_name})";
+
+                    $sMin = $this->timeToMinutes($startStr);
+                    $eMin = $this->timeToMinutes($endStr);
+                    $clampedStart = max(420, $sMin);
+                    $clampedEnd = min(1320, $eMin);
+                    if ($clampedEnd > $clampedStart) {
+                        $busyIntervals[] = [$clampedStart, $clampedEnd];
+                    }
+                }
+
+                $freeSlots = $this->computeFreeSlots($busyIntervals, 420, 1320);
+
+                if ($busyIntervals === []) {
+                    $lines[] = '- Luang: 07:00 - 22:00 WIB (Kosong seharian)';
+                } else {
+                    $lines[] = $freeSlots === []
+                        ? '- Luang: Penuh pada rentang 07:00 - 22:00 WIB'
+                        : '- Luang: '.implode(', ', $freeSlots).' WIB';
+                    $lines[] = '- Sibuk: '.implode('; ', $busyLabels);
+                }
+
+                foreach ($dayTasks as $task) {
+                    $dl = $task->deadline->copy()->timezone('Asia/Jakarta')->format('H:i');
+                    $lines[] = "- Deadline {$dl} WIB: {$task->title}";
+                }
+
+                continue;
+            }
+
+            if ($dayItemCount === 0) {
+                $lines[] = '- Jadwal kosong / belum ada agenda';
+
+                continue;
+            }
+
+            foreach ($daySchedules as $cls) {
+                $startStr = mb_substr((string) $cls->start_time, 0, 5);
+                $endStr = mb_substr((string) $cls->end_time, 0, 5);
+                $loc = $cls->room_or_link ? " ({$cls->room_or_link})" : '';
+                $lines[] = "- {$startStr} - {$endStr} WIB | [Kuliah] {$cls->course_name}{$loc}";
+            }
+
+            foreach ($dayTasks as $task) {
+                $dl = $task->deadline->copy()->timezone('Asia/Jakarta')->format('H:i');
+                $source = ucfirst($task->source);
+                $lines[] = "- {$dl} WIB | [Tugas {$source}] {$task->title}";
+            }
+
+            foreach ($dayBettas as $betta) {
+                $lines[] = "- Harian | [Cupang] {$betta->tank_name} ({$betta->activityLabel()})";
+            }
+        }
+
+        if (! $hasAnyDayBlock) {
+            $lines[] = '';
+            $lines[] = 'Tidak ada agenda terjadwal pada rentang tanggal ini (waktu luang).';
+        } elseif (! $showEmptyDays) {
+            $lines[] = '';
+            $lines[] = '_Tanggal lain pada rentang ini tidak memiliki agenda._';
+        }
+
+        $text = implode("\n", $lines);
+
+        return [
+            'start' => $start->format('Y-m-d'),
+            'end' => $end->format('Y-m-d'),
+            'mode' => $normalizedMode,
+            'event_count' => $eventCount,
+            'text' => $text,
+            'whatsapp_url' => 'https://wa.me/?text='.rawurlencode($text),
+        ];
+    }
+
+    protected function formatIndonesianDate(Carbon $date, bool $withDayName = true): string
+    {
+        $dayKey = mb_strtolower($date->englishDayOfWeek);
+        $dayLabel = self::ID_DAYS[$dayKey] ?? $date->englishDayOfWeek;
+        $monthLabel = self::ID_MONTHS[$date->month] ?? $date->format('M');
+        $datePart = "{$date->day} {$monthLabel} {$date->year}";
+
+        return $withDayName ? "{$dayLabel}, {$datePart}" : $datePart;
+    }
+
+    protected function timeToMinutes(string $hhmm): int
+    {
+        [$h, $m] = array_map('intval', explode(':', $hhmm) + [0, 0]);
+
+        return ($h * 60) + $m;
+    }
+
+    protected function minutesToTime(int $minutes): string
+    {
+        return sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
+    }
+
+    /**
+     * @param  list<array{0: int, 1: int}>  $busyIntervals
+     * @return list<string>
+     */
+    protected function computeFreeSlots(array $busyIntervals, int $windowStart, int $windowEnd): array
+    {
+        if ($busyIntervals === []) {
+            return [$this->minutesToTime($windowStart).' - '.$this->minutesToTime($windowEnd)];
+        }
+
+        usort($busyIntervals, fn (array $a, array $b): int => $a[0] <=> $b[0] ?: $a[1] <=> $b[1]);
+
+        $merged = [];
+        foreach ($busyIntervals as $slot) {
+            if ($merged === [] || $slot[0] > $merged[count($merged) - 1][1]) {
+                $merged[] = $slot;
+            } else {
+                $merged[count($merged) - 1][1] = max($merged[count($merged) - 1][1], $slot[1]);
+            }
+        }
+
+        $free = [];
+        $cursor = $windowStart;
+
+        foreach ($merged as [$busyStart, $busyEnd]) {
+            if ($busyStart > $cursor) {
+                $free[] = $this->minutesToTime($cursor).' - '.$this->minutesToTime($busyStart);
+            }
+            $cursor = max($cursor, $busyEnd);
+        }
+
+        if ($windowEnd > $cursor) {
+            $free[] = $this->minutesToTime($cursor).' - '.$this->minutesToTime($windowEnd);
+        }
+
+        return $free;
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function getDashboardEvents(Carbon $rangeStart, Carbon $rangeEnd): array

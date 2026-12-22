@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CalendarFeedController;
 use App\Http\Controllers\Api\CronController;
+use App\Http\Controllers\Api\KingdomJockeyWebhookController;
 use App\Http\Controllers\Api\TaskSyncController;
 use App\Http\Controllers\Api\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -17,3 +18,6 @@ Route::get('/calendar.ics', CalendarFeedController::class)
 
 Route::post('/tasks/sync', [TaskSyncController::class, 'sync'])
     ->name('api.tasks.sync');
+
+Route::post('/kingdom-jockey/webhook', [KingdomJockeyWebhookController::class, 'handle'])
+    ->name('api.kingdom-jockey.webhook');

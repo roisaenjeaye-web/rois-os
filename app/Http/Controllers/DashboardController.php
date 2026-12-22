@@ -6,12 +6,19 @@ use App\Models\BettaSchedule;
 use App\Models\BudgetSetting;
 use App\Models\Cashflow;
 use App\Models\ClassSchedule;
+use App\Models\CourseAttendance;
+use App\Models\Goal;
+use App\Models\KingdomEvent;
+use App\Models\LifestyleLog;
 use App\Models\Note;
 use App\Models\Task;
 use App\Models\TradeLog;
 use App\Services\BudgetService;
 use App\Services\CalendarService;
+use App\Services\DeepSeekService;
 use App\Services\IcsSyncService;
+use App\Services\ReminderStageService;
+use App\Services\StudentLifeService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -27,14 +34,30 @@ class DashboardController extends Controller
     /**
      * @var list<string>
      */
-    protected const TABS = ['tasks', 'schedules', 'betta', 'cashflows', 'trades', 'notes', 'calendar'];
+    protected const TABS = ['overview', 'input', 'tasks', 'schedules', 'attendance', 'betta', 'calendar', 'cashflows', 'trades', 'goals', 'lifestyle', 'kingdom', 'notes'];
 
-    public function index(Request $request, BudgetService $budgetService): View
-    {
+    /**
+     * @var list<string>
+     */
+    protected const INPUT_SECTIONS = ['cashflows', 'budget', 'tasks', 'trades', 'attendance', 'schedules', 'betta', 'goals', 'lifestyle', 'kingdom', 'notes'];
+
+    public function index(
+        Request $request,
+        BudgetService $budgetService,
+        StudentLifeService $studentLife,
+        DeepSeekService $deepSeek,
+        CalendarService $calendar,
+        ReminderStageService $reminders,
+    ): View {
         $now = now('Asia/Jakarta');
-        $activeTab = (string) $request->query('tab', 'tasks');
+        $activeTab = (string) $request->query('tab', 'overview');
         if (! in_array($activeTab, self::TABS, true)) {
-            $activeTab = 'tasks';
+            $activeTab = 'overview';
+        }
+
+        $activeSection = (string) $request->query('section', 'cashflows');
+        if (! in_array($activeSection, self::INPUT_SECTIONS, true)) {
+            $activeSection = 'cashflows';
         }
 
         $weekStart = $now->copy()->startOfWeek();
@@ -112,10 +135,35 @@ class DashboardController extends Controller
             'today_label' => (ClassSchedule::DAY_LABELS[$todayDay] ?? $todayDay).', '.$now->format('d M Y'),
         ];
 
+        $attendanceSummaries = $studentLife->getCourseAttendanceSummary($now);
+        $attendances = CourseAttendance::query()->orderByDesc('attended_at')->orderByDesc('id')->limit(50)->get();
+        $lifestyleSummary = $studentLife->getLifestyleSummary($now);
+        $lifestyleLogs = LifestyleLog::query()->orderByDesc('logged_at')->orderByDesc('id')->limit(50)->get();
+        $kingdomSummary = $studentLife->getKingdomSummary($now);
+        $kingdomEvents = KingdomEvent::query()->orderByDesc('occurred_at')->orderByDesc('id')->limit(50)->get();
+        $goalsSummary = $studentLife->getGoalsSummary();
+        $goals = Goal::query()->orderBy('status')->orderBy('category')->orderBy('id')->get();
+
+        $todayClasses = $schedules
+            ->where('is_active', true)
+            ->where('day_of_week', $todayDay)
+            ->values();
+        $todayBetta = $bettaSchedules
+            ->filter(fn (BettaSchedule $item): bool => $item->isDueOn($now))
+            ->values();
+
+        $budgetUsage = $budgetService->getUsageSummary($now);
+        $nextPendingTask = $tasks
+            ->where('status', Task::STATUS_PENDING)
+            ->first(fn (Task $t): bool => $t->deadline->gt($now));
+
         return view('dashboard.index', [
             'activeTab' => $activeTab,
+            'activeSection' => $activeSection,
             'now' => $now,
             'todayStats' => $todayStats,
+            'todayClasses' => $todayClasses,
+            'todayBetta' => $todayBetta,
             'cashflowSummary' => $cashflowSummary,
             'tradeSummary' => $tradeSummary,
             'tasks' => $tasks,
@@ -125,11 +173,40 @@ class DashboardController extends Controller
             'trades' => $allTrades,
             'notes' => $notes,
             'noteSearch' => $noteSearch,
+            'attendanceSummaries' => $attendanceSummaries,
+            'attendances' => $attendances,
+            'lifestyleSummary' => $lifestyleSummary,
+            'lifestyleLogs' => $lifestyleLogs,
+            'kingdomSummary' => $kingdomSummary,
+            'kingdomEvents' => $kingdomEvents,
+            'goalsSummary' => $goalsSummary,
+            'goals' => $goals,
+            'aiConfigured' => $deepSeek->isConfigured(),
+            'kingdomUrl' => trim((string) config('services.kingdom_jockey.url')),
+            'kingdomAdminUrl' => trim((string) config('services.kingdom_jockey.admin_url')),
             'icsConfigured' => trim((string) config('services.rois.campus_ics_url')) !== '',
-            'budgetUsage' => $budgetService->getUsageSummary($now),
+            'budgetUsage' => $budgetUsage,
+            'cashflowAnalytics' => $budgetService->getCashflowAnalytics($allCashflows, $now),
             'calendarIcsUrl' => trim((string) config('services.rois.cron_secret')) !== ''
                 ? route('api.calendar.ics', ['token' => (string) config('services.rois.cron_secret')])
                 : null,
+            'calendarShareInitial' => $calendar->buildShareSummary(
+                $now->copy(),
+                $now->copy()->addDays(6),
+                ['schedule', 'task'],
+                'agenda'
+            ),
+            'taskCountdowns' => $tasks->mapWithKeys(
+                fn (Task $t): array => [$t->id => $reminders->describeCountdown($t, $now)]
+            )->all(),
+            'nextReminderCheckpoint' => $reminders->getNextUpcomingCheckpoint($now),
+            'engagement' => $studentLife->getEngagementSummary(
+                $now,
+                $todayClasses->count(),
+                $todayBetta->count(),
+                $budgetUsage['daily']['level'] !== 'exceeded'
+            ),
+            'nextPendingTask' => $nextPendingTask,
         ]);
     }
 
@@ -160,6 +237,51 @@ class DashboardController extends Controller
         return response()->json($calendar->getDashboardEvents($start, $end));
     }
 
+    public function calendarShare(Request $request, CalendarService $calendar): JsonResponse
+    {
+        $now = now('Asia/Jakarta');
+
+        try {
+            $start = $request->filled('start_date')
+                ? Carbon::parse((string) $request->query('start_date'), 'Asia/Jakarta')
+                : $now->copy();
+        } catch (Throwable) {
+            $start = $now->copy();
+        }
+
+        try {
+            $end = $request->filled('end_date')
+                ? Carbon::parse((string) $request->query('end_date'), 'Asia/Jakarta')
+                : $start->copy()->addDays(6);
+        } catch (Throwable) {
+            $end = $start->copy()->addDays(6);
+        }
+
+        $rawModules = $request->query('modules', 'schedule,task');
+        $modules = is_array($rawModules)
+            ? array_map(strval(...), $rawModules)
+            : array_filter(array_map('trim', explode(',', (string) $rawModules)));
+
+        $mode = (string) $request->query('mode', 'agenda');
+
+        return response()->json([
+            'ok' => true,
+            ...$calendar->buildShareSummary($start, $end, $modules, $mode),
+        ]);
+    }
+
+    public function tickReminders(ReminderStageService $reminders): JsonResponse
+    {
+        $now = now('Asia/Jakarta');
+        $result = $reminders->processDueReminders($now);
+
+        return response()->json([
+            'ok' => true,
+            ...$result,
+            'next_checkpoint' => $reminders->getNextUpcomingCheckpoint($now),
+        ]);
+    }
+
     public function syncIcs(IcsSyncService $icsSync): RedirectResponse
     {
         try {
@@ -182,7 +304,7 @@ class DashboardController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'source' => ['required', Rule::in([Task::SOURCE_KULIAH, Task::SOURCE_PRIBADI])],
+            'source' => ['required', Rule::in(array_keys(Task::SOURCES))],
             'deadline' => ['required', 'date'],
             'link' => ['nullable', 'url', 'max:1000'],
         ]);
@@ -196,23 +318,29 @@ class DashboardController extends Controller
             'reminded_level' => 0,
         ]);
 
-        return $this->redirectTab('tasks', 'success', 'Tugas baru berhasil ditambahkan.');
+        return $this->redirectFromRequest($request, 'tasks', 'success', 'Tugas / janji baru berhasil ditambahkan.');
     }
 
     public function updateTask(Request $request, Task $task): RedirectResponse
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'source' => ['required', Rule::in([Task::SOURCE_KULIAH, Task::SOURCE_PRIBADI])],
+            'source' => ['required', Rule::in(array_keys(Task::SOURCES))],
             'deadline' => ['required', 'date'],
             'status' => ['required', Rule::in([Task::STATUS_PENDING, Task::STATUS_DONE])],
             'link' => ['nullable', 'url', 'max:1000'],
         ]);
 
         $newDeadline = Carbon::parse($validated['deadline'], 'Asia/Jakarta');
+        $deadlineChanged = $task->deadline->ne($newDeadline);
         $remindedLevel = $task->reminded_level;
-        if ($newDeadline->gt(now('Asia/Jakarta')->addHours(3)) && $task->deadline->ne($newDeadline)) {
-            $remindedLevel = 0;
+        $remindedStage = $task->reminded_stage;
+
+        if ($deadlineChanged) {
+            $remindedStage = null;
+            if ($newDeadline->gt(now('Asia/Jakarta')->addHours(3))) {
+                $remindedLevel = 0;
+            }
         }
 
         $task->update([
@@ -222,6 +350,7 @@ class DashboardController extends Controller
             'status' => $validated['status'],
             'link' => $validated['link'] ?? null,
             'reminded_level' => $remindedLevel,
+            'reminded_stage' => $remindedStage,
         ]);
 
         return $this->redirectTab('tasks', 'success', "Tugas #{$task->id} berhasil diperbarui.");
@@ -261,7 +390,7 @@ class DashboardController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return $this->redirectTab('schedules', 'success', 'Jadwal kuliah berhasil ditambahkan.');
+        return $this->redirectFromRequest($request, 'schedules', 'success', 'Jadwal kuliah berhasil ditambahkan.');
     }
 
     public function updateSchedule(Request $request, ClassSchedule $schedule): RedirectResponse
@@ -305,7 +434,7 @@ class DashboardController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return $this->redirectTab('betta', 'success', 'Jadwal perawatan cupang berhasil ditambahkan.');
+        return $this->redirectFromRequest($request, 'betta', 'success', 'Jadwal perawatan cupang berhasil ditambahkan.');
     }
 
     public function updateBetta(Request $request, BettaSchedule $betta): RedirectResponse
@@ -356,7 +485,7 @@ class DashboardController extends Controller
 
         BudgetSetting::current()->update($validated);
 
-        return $this->redirectTab('cashflows', 'success', 'Konfigurasi batas budget berhasil diperbarui.');
+        return $this->redirectFromRequest($request, 'cashflows', 'success', 'Konfigurasi batas budget berhasil diperbarui.', 'budget');
     }
 
     public function storeCashflow(Request $request): RedirectResponse
@@ -379,7 +508,7 @@ class DashboardController extends Controller
                 : now('Asia/Jakarta'),
         ]);
 
-        return $this->redirectTab('cashflows', 'success', 'Transaksi cashflow berhasil dicatat.');
+        return $this->redirectFromRequest($request, 'cashflows', 'success', 'Transaksi cashflow berhasil dicatat.');
     }
 
     public function updateCashflow(Request $request, Cashflow $cashflow): RedirectResponse
@@ -424,7 +553,7 @@ class DashboardController extends Controller
                 : now('Asia/Jakarta'),
         ]);
 
-        return $this->redirectTab('trades', 'success', 'Jurnal trading berhasil dicatat.');
+        return $this->redirectFromRequest($request, 'trades', 'success', 'Jurnal trading berhasil dicatat.');
     }
 
     public function updateTrade(Request $request, TradeLog $trade): RedirectResponse
@@ -459,7 +588,7 @@ class DashboardController extends Controller
 
         Note::query()->create($validated);
 
-        return $this->redirectTab('notes', 'success', 'Catatan cepat berhasil disimpan.');
+        return $this->redirectFromRequest($request, 'notes', 'success', 'Catatan cepat berhasil disimpan.');
     }
 
     public function updateNote(Request $request, Note $note): RedirectResponse
@@ -530,6 +659,209 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function storeAttendance(Request $request, StudentLifeService $studentLife): RedirectResponse
+    {
+        $validated = $request->validate([
+            'class_schedule_id' => ['nullable', 'integer', 'exists:class_schedules,id'],
+            'course_name' => ['nullable', 'string', 'max:255'],
+            'status' => ['required', Rule::in(array_keys(CourseAttendance::STATUSES))],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'attended_at' => ['nullable', 'date'],
+        ]);
+
+        $schedule = ! empty($validated['class_schedule_id'])
+            ? ClassSchedule::query()->find((int) $validated['class_schedule_id'])
+            : null;
+        $courseName = trim((string) ($schedule?->course_name ?: ($validated['course_name'] ?? '')));
+
+        if ($courseName === '') {
+            throw ValidationException::withMessages([
+                'course_name' => 'Pilih jadwal kuliah atau isi nama mata kuliah.',
+            ]);
+        }
+
+        $at = ! empty($validated['attended_at'])
+            ? Carbon::parse((string) $validated['attended_at'], 'Asia/Jakarta')
+            : now('Asia/Jakarta');
+
+        $attendance = $studentLife->recordAttendance($schedule, $courseName, $validated['status'], $validated['notes'] ?? null, $at);
+
+        return $this->redirectFromRequest(
+            $request,
+            'attendance',
+            'success',
+            "Presensi {$attendance->course_name} (Pertemuan #{$attendance->meeting_number}) dicatat: {$attendance->status}."
+        );
+    }
+
+    public function destroyAttendance(CourseAttendance $attendance): RedirectResponse
+    {
+        $attendance->delete();
+
+        return $this->redirectTab('attendance', 'success', 'Riwayat presensi berhasil dihapus.');
+    }
+
+    public function storeLifestyle(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category' => ['required', Rule::in([LifestyleLog::CATEGORY_WORKOUT, LifestyleLog::CATEGORY_GAMING])],
+            'activity' => ['required', 'string', 'max:255'],
+            'duration_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'logged_at' => ['nullable', 'date'],
+        ]);
+
+        LifestyleLog::query()->create([
+            'category' => $validated['category'],
+            'activity' => $validated['activity'],
+            'duration_minutes' => (int) $validated['duration_minutes'],
+            'notes' => $validated['notes'] ?? null,
+            'logged_at' => ! empty($validated['logged_at'])
+                ? Carbon::parse((string) $validated['logged_at'], 'Asia/Jakarta')
+                : now('Asia/Jakarta'),
+        ]);
+
+        return $this->redirectFromRequest($request, 'lifestyle', 'success', 'Aktivitas berhasil dicatat.');
+    }
+
+    public function destroyLifestyle(LifestyleLog $lifestyle): RedirectResponse
+    {
+        $lifestyle->delete();
+
+        return $this->redirectTab('lifestyle', 'success', 'Catatan aktivitas dihapus.');
+    }
+
+    public function storeKingdom(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'amount' => ['nullable', 'integer', 'min:0'],
+            'status' => ['required', Rule::in([KingdomEvent::STATUS_OPEN, KingdomEvent::STATUS_IN_PROGRESS, KingdomEvent::STATUS_DONE])],
+            'payload_url' => ['nullable', 'url', 'max:1000'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        KingdomEvent::query()->create([
+            'event_type' => 'manual',
+            'title' => $validated['title'],
+            'amount' => (int) ($validated['amount'] ?? 0),
+            'status' => $validated['status'],
+            'payload_url' => $validated['payload_url'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+            'occurred_at' => now('Asia/Jakarta'),
+        ]);
+
+        return $this->redirectFromRequest($request, 'kingdom', 'success', 'Order / catatan Kingdom Jockey ditambahkan.');
+    }
+
+    public function toggleKingdom(Request $request, KingdomEvent $kingdom): RedirectResponse
+    {
+        $nextStatus = match ($kingdom->status) {
+            KingdomEvent::STATUS_OPEN => KingdomEvent::STATUS_IN_PROGRESS,
+            KingdomEvent::STATUS_IN_PROGRESS => KingdomEvent::STATUS_DONE,
+            default => KingdomEvent::STATUS_OPEN,
+        };
+
+        $kingdom->update(['status' => $nextStatus]);
+
+        return $this->redirectTab(
+            $this->resolveRedirectTab($request, 'kingdom'),
+            'success',
+            "Status order #{$kingdom->id} diubah ke {$nextStatus}."
+        );
+    }
+
+    public function destroyKingdom(KingdomEvent $kingdom): RedirectResponse
+    {
+        $kingdom->delete();
+
+        return $this->redirectTab('kingdom', 'success', 'Data Kingdom Jockey dihapus.');
+    }
+
+    public function storeGoal(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category' => ['required', Rule::in([Goal::CATEGORY_FINANCE, Goal::CATEGORY_KNOWLEDGE])],
+            'title' => ['required', 'string', 'max:255'],
+            'target_value' => ['required', 'integer', 'min:1'],
+            'current_value' => ['nullable', 'integer', 'min:0'],
+            'unit' => ['required', 'string', 'max:24'],
+            'target_date' => ['nullable', 'date'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $current = (int) ($validated['current_value'] ?? 0);
+        $target = (int) $validated['target_value'];
+
+        Goal::query()->create([
+            'category' => $validated['category'],
+            'title' => $validated['title'],
+            'target_value' => $target,
+            'current_value' => $current,
+            'unit' => $validated['unit'],
+            'target_date' => $validated['target_date'] ?? null,
+            'status' => $current >= $target ? Goal::STATUS_COMPLETED : Goal::STATUS_ACTIVE,
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        return $this->redirectFromRequest($request, 'goals', 'success', 'Goal baru berhasil ditambahkan.');
+    }
+
+    public function updateGoal(Request $request, Goal $goal): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category' => ['required', Rule::in([Goal::CATEGORY_FINANCE, Goal::CATEGORY_KNOWLEDGE])],
+            'title' => ['required', 'string', 'max:255'],
+            'target_value' => ['required', 'integer', 'min:1'],
+            'current_value' => ['required', 'integer', 'min:0'],
+            'unit' => ['required', 'string', 'max:24'],
+            'target_date' => ['nullable', 'date'],
+            'status' => ['required', Rule::in([Goal::STATUS_ACTIVE, Goal::STATUS_COMPLETED])],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $goal->update($validated);
+
+        return $this->redirectTab('goals', 'success', "Goal \"{$goal->title}\" berhasil diperbarui.");
+    }
+
+    public function addGoalProgress(Request $request, Goal $goal): RedirectResponse
+    {
+        $validated = $request->validate([
+            'delta' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $goal->addProgress((int) $validated['delta']);
+
+        return $this->redirectFromRequest($request, 'goals', 'success', "Progres goal \"{$goal->title}\" diperbarui ({$goal->progressPercentage()}%).");
+    }
+
+    public function destroyGoal(Goal $goal): RedirectResponse
+    {
+        $goal->delete();
+
+        return $this->redirectTab('goals', 'success', 'Goal berhasil dihapus.');
+    }
+
+    public function askAiCoach(Request $request, DeepSeekService $deepSeek, StudentLifeService $studentLife, BudgetService $budgetService): RedirectResponse
+    {
+        $validated = $request->validate([
+            'question' => ['required', 'string', 'max:500'],
+        ]);
+
+        try {
+            $context = $studentLife->buildAiContextSnapshot($budgetService);
+            $reply = $deepSeek->askCoach($validated['question'], $context);
+
+            return redirect()
+                ->route('dashboard', ['tab' => 'goals'])
+                ->with('ai_question', $validated['question'])
+                ->with('ai_reply', $reply);
+        } catch (Throwable $exception) {
+            return $this->redirectTab('goals', 'error', 'DeepSeek AI Coach gagal: '.$exception->getMessage());
+        }
+    }
+
     protected function normalizeTradePnl(string $result, float $amount): float
     {
         $normalized = match ($result) {
@@ -578,6 +910,26 @@ class DashboardController extends Controller
             'pnl' => $pnl,
             'win_rate' => $winRate,
         ];
+    }
+
+    protected function redirectFromRequest(Request $request, string $defaultTab, string $flashKey, string $message, ?string $defaultSection = null): RedirectResponse
+    {
+        $tab = $this->resolveRedirectTab($request, $defaultTab);
+        $params = ['tab' => $tab];
+
+        if ($tab === 'input') {
+            $section = (string) $request->input('redirect_section', $defaultSection ?? $defaultTab);
+            $params['section'] = in_array($section, self::INPUT_SECTIONS, true) ? $section : 'cashflows';
+
+            return redirect()
+                ->route('dashboard', $params)
+                ->with($flashKey, $message)
+                ->with('view_tab', $defaultTab);
+        }
+
+        return redirect()
+            ->route('dashboard', $params)
+            ->with($flashKey, $message);
     }
 
     protected function resolveRedirectTab(Request $request, string $default): string

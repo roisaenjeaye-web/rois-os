@@ -1,140 +1,129 @@
 <div class="space-y-6">
-    <div>
-        <h2 class="text-base font-semibold text-white">Tambah Jadwal Perawatan Cupang</h2>
-        <form method="POST" action="{{ route('dashboard.betta.store') }}" class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-12">
-            @csrf
-            <input type="text" name="tank_name" required placeholder="Nama Tank (mis: Tank Alpha)"
-                   class="md:col-span-3 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500">
-
-            <select name="activity" class="md:col-span-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
-                @foreach (\App\Models\BettaSchedule::ACTIVITIES as $key => $label)
-                    <option value="{{ $key }}">{{ $label }}</option>
-                @endforeach
-            </select>
-
-            <select name="schedule_type" class="md:col-span-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
-                <option value="interval">Interval (Hari)</option>
-                <option value="weekly">Mingguan (Hari)</option>
-            </select>
-
-            <input type="text" name="schedule_value" required placeholder="3 atau sunday"
-                   class="md:col-span-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500">
-
-            <input type="text" name="notes" placeholder="Catatan opsional"
-                   class="md:col-span-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500">
-
-            <button type="submit" class="md:col-span-1 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500">
-                Tambah
-            </button>
-        </form>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h2 class="font-display text-base font-bold text-nova-text">Jadwal Perawatan Cupang ({{ $bettaSchedules->where('is_active', true)->count() }} Tank Aktif)</h2>
+            <p class="text-xs text-nova-text2">Pantau ganti air, puasa, karantina, &amp; panen jentik harian</p>
+        </div>
+        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'betta']) }}" class="nv-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>Tambah Jadwal Tank</span>
+        </a>
     </div>
 
-    <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
-                <tr>
-                    <th class="py-3 pr-4">Tank</th>
-                    <th class="py-3 pr-4">Aktivitas</th>
-                    <th class="py-3 pr-4">Jadwal</th>
-                    <th class="py-3 pr-4">Terakhir Selesai</th>
-                    <th class="py-3 pr-4">Status Hari Ini</th>
-                    <th class="py-3 text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800/70">
-                @forelse ($bettaSchedules as $betta)
-                    @php
-                        $isDue = $betta->isDueOn($now);
-                        $isDoneToday = $betta->isDoneToday($now);
-                    @endphp
-                    <tr class="hover:bg-slate-800/30">
-                        <td class="py-3 pr-4 font-medium text-white">
-                            {{ $betta->tank_name }}
-                            @if ($betta->notes)
-                                <div class="text-xs font-normal text-slate-400">{{ $betta->notes }}</div>
-                            @endif
-                        </td>
-                        <td class="py-3 pr-4 text-slate-200">{{ $betta->activityLabel() }}</td>
-                        <td class="py-3 pr-4 text-xs text-slate-300">
-                            {{ $betta->schedule_type === 'interval' ? "Setiap {$betta->schedule_value} hari" : 'Tiap '.ucfirst($betta->schedule_value) }}
-                        </td>
-                        <td class="py-3 pr-4 font-mono text-xs text-slate-400">
-                            {{ $betta->last_done_at ? $betta->last_done_at->timezone('Asia/Jakarta')->format('Y-m-d H:i') : 'Belum pernah' }}
-                        </td>
-                        <td class="py-3 pr-4">
-                            @if (! $betta->is_active)
-                                <span class="rounded-lg bg-slate-800 px-2 py-0.5 text-xs text-slate-400">Nonaktif</span>
-                            @elseif ($isDoneToday)
-                                <span class="rounded-lg bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">Sudah hari ini</span>
-                            @elseif ($isDue)
-                                <span class="rounded-lg bg-amber-500/15 px-2 py-0.5 text-xs text-amber-300">Jatuh tempo</span>
-                            @else
-                                <span class="rounded-lg bg-slate-800 px-2 py-0.5 text-xs text-slate-300">Terjadwal</span>
-                            @endif
-                        </td>
-                        <td class="py-3 text-right">
-                            <div class="inline-flex items-center gap-1.5">
-                                <form method="POST" action="{{ route('dashboard.betta.done', $betta) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300 hover:bg-emerald-500/20">
-                                        ✅ Sudah
-                                    </button>
-                                </form>
-                                <form method="POST" action="{{ route('dashboard.betta.toggle', $betta) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800">
-                                        {{ $betta->is_active ? 'Pause' : 'Aktifkan' }}
-                                    </button>
-                                </form>
-                                <button type="button" onclick="toggleRow('edit-betta-{{ $betta->id }}')"
-                                        class="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800">
-                                    ✏️ Edit
-                                </button>
-                                <form method="POST" action="{{ route('dashboard.betta.destroy', $betta) }}" onsubmit="return confirm('Hapus jadwal cupang ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="rounded-lg border border-rose-500/30 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-500/20">
-                                        🗑️
-                                    </button>
-                                </form>
+    @if ($bettaSchedules->isEmpty())
+        <div class="rounded-2xl border border-dashed border-nova-border py-12 text-center">
+            <div class="mx-auto flex max-w-xs flex-col items-center gap-2 text-nova-text3">
+                <svg class="h-8 w-8 opacity-60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                </svg>
+                <p class="text-xs">Belum ada jadwal perawatan cupang.</p>
+            </div>
+        </div>
+    @else
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            @foreach ($bettaSchedules as $betta)
+                @php
+                    $isDue = $betta->isDueOn($now);
+                    $isDoneToday = $betta->isDoneToday($now);
+                @endphp
+                <div class="nv-subcard flex flex-col justify-between p-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="font-display text-base font-bold text-nova-text">{{ $betta->tank_name }}</h3>
+                                <p class="mt-0.5 text-xs font-medium text-nova-sky2">
+                                    {{ $betta->activityLabel() }} &bull;
+                                    <span class="text-nova-text2">
+                                        {{ $betta->schedule_type === 'interval' ? "Setiap {$betta->schedule_value} hari" : 'Tiap '.ucfirst($betta->schedule_value) }}
+                                    </span>
+                                </p>
                             </div>
-                        </td>
-                    </tr>
-                    <tr id="edit-betta-{{ $betta->id }}" class="hidden bg-slate-950/70">
-                        <td colspan="6" class="p-3">
-                            <form method="POST" action="{{ route('dashboard.betta.update', $betta) }}" class="grid grid-cols-1 gap-2 md:grid-cols-12">
+
+                            @if (! $betta->is_active)
+                                <span class="rounded-full border border-nova-border bg-nova-bg2 px-2.5 py-0.5 text-[11px] text-nova-text3">Nonaktif</span>
+                            @elseif ($isDoneToday)
+                                <span class="rounded-full border border-nova-green/30 bg-nova-green/10 px-2.5 py-0.5 text-[11px] font-medium text-nova-green">Sudah Hari Ini</span>
+                            @elseif ($isDue)
+                                <span class="rounded-full border border-nova-amber/35 bg-nova-amber/10 px-2.5 py-0.5 text-[11px] font-semibold text-nova-amber">Jatuh Tempo</span>
+                            @else
+                                <span class="rounded-full border border-nova-sky/30 bg-nova-sky/10 px-2.5 py-0.5 text-[11px] text-nova-sky2">Terjadwal</span>
+                            @endif
+                        </div>
+
+                        <p class="mt-2.5 font-mono text-[11px] text-nova-text3">
+                            Terakhir: {{ $betta->last_done_at ? $betta->last_done_at->timezone('Asia/Jakarta')->format('d M Y H:i').' WIB' : 'Belum pernah' }}
+                        </p>
+                        @if ($betta->notes)
+                            <p class="mt-1.5 text-xs text-nova-text2">{{ $betta->notes }}</p>
+                        @endif
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-nova-border pt-3">
+                        <form method="POST" action="{{ route('dashboard.betta.done', $betta) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg border border-nova-green/40 bg-nova-green/10 px-3 py-1.5 text-xs font-semibold text-nova-green transition hover:bg-nova-green/20">
+                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                                <span>Sudah</span>
+                            </button>
+                        </form>
+
+                        <div class="flex items-center gap-1.5">
+                            <form method="POST" action="{{ route('dashboard.betta.toggle', $betta) }}">
                                 @csrf
-                                @method('PUT')
-                                <input type="text" name="tank_name" value="{{ $betta->tank_name }}" required
-                                       class="md:col-span-3 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
-                                <select name="activity" class="md:col-span-2 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
-                                    @foreach (\App\Models\BettaSchedule::ACTIVITIES as $key => $label)
-                                        <option value="{{ $key }}" @selected($betta->activity === $key)>{{ $label }}</option>
-                                    @endforeach
-                                </select>
-                                <select name="schedule_type" class="md:col-span-2 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
-                                    <option value="interval" @selected($betta->schedule_type === 'interval')>interval</option>
-                                    <option value="weekly" @selected($betta->schedule_type === 'weekly')>weekly</option>
-                                </select>
-                                <input type="text" name="schedule_value" value="{{ $betta->schedule_value }}" required
-                                       class="md:col-span-2 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
-                                <input type="text" name="notes" value="{{ $betta->notes }}" placeholder="Catatan..."
-                                       class="md:col-span-2 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
-                                <input type="hidden" name="is_active" value="{{ $betta->is_active ? '1' : '0' }}">
-                                <button type="submit" class="md:col-span-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500">
-                                    Simpan
+                                @method('PATCH')
+                                <button type="submit" class="nv-btn-ghost px-2.5 py-1.5 text-[11px]">
+                                    {{ $betta->is_active ? 'Pause' : 'Aktifkan' }}
                                 </button>
                             </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="py-8 text-center text-slate-500">Belum ada jadwal perawatan cupang.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                            <button type="button" onclick="toggleRow('edit-betta-{{ $betta->id }}')" title="Edit Tank"
+                                    class="nv-btn-ghost inline-flex h-8 w-8 items-center justify-center">
+                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                </svg>
+                            </button>
+                            <form method="POST" action="{{ route('dashboard.betta.destroy', $betta) }}" data-confirm="Hapus jadwal tank {{ $betta->tank_name }}?">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" title="Hapus"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-nova-red/30 bg-nova-red/10 text-nova-red transition hover:bg-nova-red/20">
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6" />
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <form id="edit-betta-{{ $betta->id }}" method="POST" action="{{ route('dashboard.betta.update', $betta) }}" class="mt-3 hidden grid grid-cols-1 gap-2 border-t border-nova-border pt-3 sm:grid-cols-2">
+                        @csrf
+                        @method('PUT')
+                        <input type="text" name="tank_name" value="{{ $betta->tank_name }}" required class="nv-input px-2.5 py-1.5 text-xs">
+                        <select name="activity" class="nv-input px-2.5 py-1.5 text-xs">
+                            @foreach (\App\Models\BettaSchedule::ACTIVITIES as $key => $label)
+                                <option value="{{ $key }}" @selected($betta->activity === $key)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <select name="schedule_type" class="nv-input px-2.5 py-1.5 text-xs">
+                            <option value="interval" @selected($betta->schedule_type === 'interval')>Interval (Hari)</option>
+                            <option value="weekly" @selected($betta->schedule_type === 'weekly')>Mingguan (Hari)</option>
+                        </select>
+                        <input type="text" name="schedule_value" value="{{ $betta->schedule_value }}" required class="nv-input px-2.5 py-1.5 text-xs">
+                        <input type="text" name="notes" value="{{ $betta->notes }}" placeholder="Catatan..." class="nv-input sm:col-span-2 px-2.5 py-1.5 text-xs">
+                        <input type="hidden" name="is_active" value="{{ $betta->is_active ? '1' : '0' }}">
+                        <button type="submit" class="sm:col-span-2 rounded-lg bg-nova-green px-3 py-1.5 text-xs font-semibold text-nova-accent">
+                            Simpan Perubahan
+                        </button>
+                    </form>
+                </div>
+            @endforeach
+        </div>
+    @endif
 </div>

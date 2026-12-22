@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\BettaSchedule;
+use App\Models\Cashflow;
 use App\Models\ClassSchedule;
 use App\Models\Note;
 use App\Models\Task;
+use App\Services\StudentLifeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class DashboardAuthAndCrudTest extends TestCase
@@ -122,8 +125,147 @@ class DashboardAuthAndCrudTest extends TestCase
         ])->assertRedirect('/dashboard?tab=notes');
         $this->assertSame('Ringkasan SSL', $note->fresh()->title);
 
-        foreach (['tasks', 'schedules', 'betta', 'cashflows', 'trades', 'notes'] as $tab) {
+        foreach (['overview', 'input', 'tasks', 'schedules', 'betta', 'cashflows', 'trades', 'notes'] as $tab) {
             $this->withSession($session)->get("/dashboard?tab={$tab}")->assertOk();
         }
+    }
+
+    public function test_dashboard_separates_clean_view_from_input_center_and_renders_animated_sidebar(): void
+    {
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+
+        // Default overview displays view-only cards + smooth collapsible sidebar
+        $this->withSession($session)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Dashboard Overview')
+            ->assertSee('appSidebar')
+            ->assertSee('toggleDesktopSidebar')
+            ->assertSee('toggleMobileSidebar')
+            ->assertSee('Kuliah Hari Ini')
+            ->assertSee('Tugas Pending Terdekat')
+            ->assertDontSee('Tambah Tugas, Janji, atau Agenda Urgent')
+            ->assertDontSee('Catat Transaksi Cashflow');
+
+        // Display views remain free of creation forms
+        $this->withSession($session)
+            ->get('/dashboard?tab=tasks')
+            ->assertOk()
+            ->assertDontSee('Tambah Tugas, Janji, atau Agenda Urgent');
+
+        $this->withSession($session)
+            ->get('/dashboard?tab=cashflows')
+            ->assertOk()
+            ->assertDontSee('Catat Transaksi Cashflow');
+
+        // Dedicated Input Center renders separated forms and preserves input redirect when submitted from UI
+        $this->withSession($session)
+            ->get('/dashboard?tab=input&section=tasks')
+            ->assertOk()
+            ->assertSee('Input Center')
+            ->assertSee('Tambah Tugas, Janji, atau Agenda Urgent')
+            ->assertSee('Catat Transaksi Cashflow');
+
+        $this->withSession($session)
+            ->post('/dashboard/tasks', [
+                'title' => 'Input Dari Hub',
+                'source' => 'pribadi',
+                'deadline' => '2026-12-29T20:00',
+                'redirect_tab' => 'input',
+                'redirect_section' => 'tasks',
+            ])
+            ->assertRedirect('/dashboard?tab=input&section=tasks')
+            ->assertSessionHas('view_tab', 'tasks');
+    }
+
+    public function test_login_and_dashboard_render_calm_light_and_dark_theme_system(): void
+    {
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('toggleRoisTheme()')
+            ->assertSee('rois_theme');
+
+        $this->withSession($session)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('themeToggleBtn')
+            ->assertSee('toggleRoisTheme()')
+            ->assertSee('--nv-bg')
+            ->assertSee('html.dark');
+    }
+
+    public function test_overview_renders_daily_momentum_streak_focus_timer_and_command_palette(): void
+    {
+        $now = Carbon::create(2026, 12, 23, 9, 30, 0, 'Asia/Jakarta');
+        $this->travelTo($now);
+
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+
+        Cashflow::factory()->create([
+            'type' => Cashflow::TYPE_EXPENSE,
+            'category' => 'Sarapan',
+            'amount' => 15000,
+            'logged_at' => $now->copy()->subDay()->setTime(8, 0),
+        ]);
+
+        Cashflow::factory()->create([
+            'type' => Cashflow::TYPE_EXPENSE,
+            'category' => 'Kopi',
+            'amount' => 20000,
+            'logged_at' => $now->copy()->setTime(8, 30),
+        ]);
+
+        Task::factory()->create([
+            'title' => 'Review Proposal Skripsi',
+            'source' => Task::SOURCE_KULIAH,
+            'deadline' => $now->copy()->addHours(4),
+            'status' => Task::STATUS_PENDING,
+        ]);
+
+        $engagement = app(StudentLifeService::class)
+            ->getEngagementSummary($now, 0, 0, true);
+
+        $this->assertSame('Selamat Pagi, Rois', $engagement['greeting']);
+        $this->assertSame(2, $engagement['streak_days']);
+        $this->assertSame(100, $engagement['daily_score']);
+        $this->assertCount(14, $engagement['heatmap_14d']);
+
+        $this->withSession($session)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Selamat Pagi, Rois')
+            ->assertSee('2 Hari Streak Aktif')
+            ->assertSee('Skor Hari Ini')
+            ->assertSee('dailyScoreRing')
+            ->assertSee('Review Proposal Skripsi')
+            ->assertSee('heroLiveCountdownPill')
+            ->assertSee('Konsistensi 14 Hari')
+            ->assertSee('Mode Fokus')
+            ->assertSee('focusTimerDisplay')
+            ->assertSee('commandPaletteModal')
+            ->assertSee('spawnCompletionSparkle')
+            ->assertSee('nvConfirmModal')
+            ->assertSee('nvToastContainer')
+            ->assertSee('nv-hero-card')
+            ->assertSee('cfSparkGrad');
+
+        $this->withSession($session)
+            ->get('/dashboard?tab=tasks')
+            ->assertOk()
+            ->assertSee('filterTaskRows')
+            ->assertSee('data-confirm=')
+            ->assertDontSee('return confirm(');
+
+        $this->withSession($session)
+            ->get('/dashboard?tab=attendance')
+            ->assertOk()
+            ->assertSee('Matriks Kehadiran 15 Pertemuan');
+
+        $this->withSession($session)
+            ->get('/dashboard?tab=notes')
+            ->assertOk()
+            ->assertSee('filterNotesByTag');
     }
 }
