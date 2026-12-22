@@ -1,0 +1,19 @@
+<?php
+
+use App\Http\Controllers\Api\CalendarFeedController;
+use App\Http\Controllers\Api\CronController;
+use App\Http\Controllers\Api\TaskSyncController;
+use App\Http\Controllers\Api\TelegramWebhookController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/telegram/webhook', [TelegramWebhookController::class, 'handle'])
+    ->name('api.telegram.webhook');
+
+Route::get('/cron/run', [CronController::class, 'run'])
+    ->name('api.cron.run');
+
+Route::get('/calendar.ics', CalendarFeedController::class)
+    ->name('api.calendar.ics');
+
+Route::post('/tasks/sync', [TaskSyncController::class, 'sync'])
+    ->name('api.tasks.sync');

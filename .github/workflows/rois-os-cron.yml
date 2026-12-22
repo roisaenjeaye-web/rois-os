@@ -1,0 +1,93 @@
+name: rois-os Cron Scheduler
+
+on:
+  schedule:
+    # 07:00 WIB (00:00 UTC) - Morning Briefing & ICS/Classroom/Campus Sync
+    - cron: '0 0 * * *'
+    # 12:00 WIB (05:00 UTC) - Noon Budget Check
+    - cron: '0 5 * * *'
+    # Setiap 3 jam - Urgent Task Alert (H-3 Jam)
+    - cron: '0 */3 * * *'
+    # Minggu 20:00 WIB (13:00 UTC) - Weekly Recap
+    - cron: '0 13 * * 0'
+    # Tanggal 1 jam 08:00 WIB (01:00 UTC) - Monthly Recap
+    - cron: '0 1 1 * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Cron mode to execute'
+        required: true
+        default: 'morning'
+        type: choice
+        options:
+          - morning
+          - noon
+          - urgent
+          - weekly
+          - monthly
+
+jobs:
+  trigger-cron:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Determine cron mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "value=${{ github.event.inputs.mode }}" >> "$GITHUB_OUTPUT"
+          else
+            case "${{ github.event.schedule }}" in
+              "0 0 * * *")
+                echo "value=morning" >> "$GITHUB_OUTPUT"
+                ;;
+              "0 5 * * *")
+                echo "value=noon" >> "$GITHUB_OUTPUT"
+                ;;
+              "0 13 * * 0")
+                echo "value=weekly" >> "$GITHUB_OUTPUT"
+                ;;
+              "0 1 1 * *")
+                echo "value=monthly" >> "$GITHUB_OUTPUT"
+                ;;
+              *)
+                echo "value=urgent" >> "$GITHUB_OUTPUT"
+                ;;
+            esac
+          fi
+
+      - name: Checkout repository for campus scraper
+        if: steps.mode.outputs.value == 'morning' && secrets.CAMPUS_USERNAME != '' && secrets.CAMPUS_PASSWORD != ''
+        uses: actions/checkout@v4
+
+      - name: Set up Python for campus scraper
+        if: steps.mode.outputs.value == 'morning' && secrets.CAMPUS_USERNAME != '' && secrets.CAMPUS_PASSWORD != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install scraper dependencies
+        if: steps.mode.outputs.value == 'morning' && secrets.CAMPUS_USERNAME != '' && secrets.CAMPUS_PASSWORD != ''
+        run: pip install --quiet requests beautifulsoup4
+
+      - name: Scrape campus portal and push tasks to rois-os
+        if: steps.mode.outputs.value == 'morning' && secrets.CAMPUS_USERNAME != '' && secrets.CAMPUS_PASSWORD != ''
+        env:
+          CAMPUS_PORTAL_URL: ${{ secrets.CAMPUS_PORTAL_URL }}
+          CAMPUS_USERNAME: ${{ secrets.CAMPUS_USERNAME }}
+          CAMPUS_PASSWORD: ${{ secrets.CAMPUS_PASSWORD }}
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: python scripts/scrape_campus.py
+
+      - name: Call rois-os Vercel cron endpoint
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          CRON_MODE: ${{ steps.mode.outputs.value }}
+        run: |
+          BASE_URL="${APP_URL%/}"
+          curl --fail-with-body --silent --show-error --max-time 15 \
+            "${BASE_URL}/api/cron/run?token=${CRON_SECRET}&mode=${CRON_MODE}"
+          echo ""

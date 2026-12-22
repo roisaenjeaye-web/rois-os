@@ -1,0 +1,13 @@
+/vendor
+/node_modules
+/.git
+/.github
+/scripts
+/tests
+/database/database.sqlite
+/storage/*.key
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+/.phpunit.cache

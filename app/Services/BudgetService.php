@@ -1,0 +1,189 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\BudgetSetting;
+use App\Models\Cashflow;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
+
+class BudgetService
+{
+    public function settings(): BudgetSetting
+    {
+        return BudgetSetting::current();
+    }
+
+    /**
+     * @return array{
+     *     settings: BudgetSetting,
+     *     daily: array{label: string, spent: int, limit: int, remaining: int, over_by: int, percentage: float, level: string},
+     *     weekly: array{label: string, spent: int, limit: int, remaining: int, over_by: int, percentage: float, level: string},
+     *     monthly: array{label: string, spent: int, limit: int, remaining: int, over_by: int, percentage: float, level: string}
+     * }
+     */
+    public function getUsageSummary(?CarbonInterface $now = null): array
+    {
+        $target = ($now ?? now('Asia/Jakarta'))->copy()->timezone('Asia/Jakarta');
+        $settings = $this->settings();
+
+        $dailySpent = $this->sumExpensesBetween($target->copy()->startOfDay(), $target->copy()->endOfDay());
+        $weeklySpent = $this->sumExpensesBetween($target->copy()->startOfWeek(), $target->copy()->endOfWeek());
+        $monthlySpent = $this->sumExpensesBetween($target->copy()->startOfMonth(), $target->copy()->endOfMonth());
+
+        return [
+            'settings' => $settings,
+            'daily' => $this->buildPeriodMetric($dailySpent, $settings->daily_limit, 'Harian'),
+            'weekly' => $this->buildPeriodMetric($weeklySpent, $settings->weekly_limit, 'Mingguan'),
+            'monthly' => $this->buildPeriodMetric($monthlySpent, $settings->monthly_limit, 'Bulanan'),
+        ];
+    }
+
+    /**
+     * @return array{label: string, spent: int, limit: int, remaining: int, over_by: int, percentage: float, level: string}
+     */
+    public function buildPeriodMetric(int $spent, int $limit, string $label): array
+    {
+        $percentage = $limit > 0 ? round(($spent / $limit) * 100, 1) : 0.0;
+        $remaining = $limit - $spent;
+        $overBy = max(0, $spent - $limit);
+
+        $level = 'ok';
+        if ($percentage >= 100.0) {
+            $level = 'exceeded';
+        } elseif ($percentage >= 80.0) {
+            $level = 'warning';
+        }
+
+        return [
+            'label' => $label,
+            'spent' => $spent,
+            'limit' => $limit,
+            'remaining' => $remaining,
+            'over_by' => $overBy,
+            'percentage' => $percentage,
+            'level' => $level,
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function buildInstantExpenseAlerts(Cashflow $cashflow, ?CarbonInterface $now = null): array
+    {
+        if ($cashflow->type !== Cashflow::TYPE_EXPENSE) {
+            return [];
+        }
+
+        $usage = $this->getUsageSummary($now);
+        $settings = $usage['settings'];
+        $alerts = [];
+
+        if ($cashflow->amount >= $settings->big_expense_threshold) {
+            $alerts[] = sprintf(
+                '⚠️ <b>PERINGATAN: Pengeluaran besar mendadak Rp %s!</b> (Batas transaksi: Rp %s)',
+                number_format($cashflow->amount, 0, ',', '.'),
+                number_format($settings->big_expense_threshold, 0, ',', '.')
+            );
+        }
+
+        foreach (['daily', 'weekly', 'monthly'] as $periodKey) {
+            $metric = $usage[$periodKey];
+
+            if ($metric['level'] === 'exceeded') {
+                $alerts[] = sprintf(
+                    '🚨 <b>Limit %s JEBOL (%.1f%%)!</b> Terpakai Rp %s / Rp %s (Over: <b>Rp %s</b>)',
+                    $metric['label'],
+                    $metric['percentage'],
+                    number_format($metric['spent'], 0, ',', '.'),
+                    number_format($metric['limit'], 0, ',', '.'),
+                    number_format($metric['over_by'], 0, ',', '.')
+                );
+            } elseif ($metric['level'] === 'warning') {
+                $alerts[] = sprintf(
+                    '🟡 <b>Limit %s Hampir Habis (%.1f%%)!</b> Terpakai Rp %s / Rp %s (Sisa: <b>Rp %s</b>)',
+                    $metric['label'],
+                    $metric['percentage'],
+                    number_format($metric['spent'], 0, ',', '.'),
+                    number_format($metric['limit'], 0, ',', '.'),
+                    number_format($metric['remaining'], 0, ',', '.')
+                );
+            }
+        }
+
+        if ($usage['daily']['level'] === 'ok') {
+            $alerts[] = sprintf(
+                '💡 Sisa budget harian: <b>Rp %s</b> (%.1f%% terpakai)',
+                number_format($usage['daily']['remaining'], 0, ',', '.'),
+                $usage['daily']['percentage']
+            );
+        }
+
+        return $alerts;
+    }
+
+    public function determineNotificationLevel(Cashflow $cashflow, ?CarbonInterface $now = null): string
+    {
+        if ($cashflow->type !== Cashflow::TYPE_EXPENSE) {
+            return 'normal';
+        }
+
+        $usage = $this->getUsageSummary($now);
+
+        if ($cashflow->amount >= $usage['settings']->big_expense_threshold) {
+            return 'urgent';
+        }
+
+        foreach (['daily', 'weekly', 'monthly'] as $periodKey) {
+            if ($usage[$periodKey]['level'] === 'exceeded') {
+                return 'urgent';
+            }
+        }
+
+        return 'normal';
+    }
+
+    public function sumExpensesBetween(CarbonInterface $start, CarbonInterface $end): int
+    {
+        return (int) Cashflow::query()
+            ->where('type', Cashflow::TYPE_EXPENSE)
+            ->whereBetween('logged_at', [$start, $end])
+            ->sum('amount');
+    }
+
+    public function sumIncomeBetween(CarbonInterface $start, CarbonInterface $end): int
+    {
+        return (int) Cashflow::query()
+            ->where('type', Cashflow::TYPE_INCOME)
+            ->whereBetween('logged_at', [$start, $end])
+            ->sum('amount');
+    }
+
+    /**
+     * @return Collection<int, Cashflow>
+     */
+    public function getExpensesBetween(CarbonInterface $start, CarbonInterface $end): Collection
+    {
+        return Cashflow::query()
+            ->where('type', Cashflow::TYPE_EXPENSE)
+            ->whereBetween('logged_at', [$start, $end])
+            ->orderBy('logged_at')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, object{category: string, total_amount: int|string}>
+     */
+    public function getTopExpenseCategories(CarbonInterface $start, CarbonInterface $end, int $limit = 3): Collection
+    {
+        return Cashflow::query()
+            ->selectRaw('category, SUM(amount) as total_amount')
+            ->where('type', Cashflow::TYPE_EXPENSE)
+            ->whereBetween('logged_at', [$start, $end])
+            ->groupBy('category')
+            ->orderByDesc('total_amount')
+            ->limit($limit)
+            ->get();
+    }
+}
