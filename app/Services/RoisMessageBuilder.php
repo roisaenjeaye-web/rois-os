@@ -143,7 +143,7 @@ class RoisMessageBuilder
     /**
      * @param  array{configured: bool, total_events: int, created: int, updated: int, skipped: int}|null  $syncSummary
      * @param  array{configured: bool, courses: int, created: int, updated: int, skipped: int}|null  $gcrSummary
-     * @return array{text: string, reply_markup: ?array<string, mixed>, upcoming_task_ids: list<int>}
+     * @return array{text: string, reply_markup: ?array<string, mixed>, upcoming_task_ids: list<int>, level_1_ids: list<int>, level_2_ids: list<int>}
      */
     public function buildMorningBriefing(
         ?array $syncSummary = null,
@@ -251,10 +251,22 @@ class RoisMessageBuilder
             $lines[] = "👑 <b>Kingdom Jockey:</b> {$kingdomSummary['open_count']} order aktif menunggu proses.";
         }
 
+        $level1Ids = [];
+        $level2Ids = [];
+        foreach ($upcomingTasks as $task) {
+            if ($today->diffInHours($task->deadline, false) <= 24) {
+                $level2Ids[] = $task->id;
+            } else {
+                $level1Ids[] = $task->id;
+            }
+        }
+
         return [
             'text' => implode("\n", $lines),
             'reply_markup' => $buttons !== [] ? ['inline_keyboard' => $buttons] : null,
             'upcoming_task_ids' => $upcomingTasks->pluck('id')->all(),
+            'level_1_ids' => $level1Ids,
+            'level_2_ids' => $level2Ids,
         ];
     }
 

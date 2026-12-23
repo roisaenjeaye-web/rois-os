@@ -78,6 +78,28 @@ class GoogleClassroomService
             return $requests;
         });
 
+        $allUids = [];
+        foreach ($courses as $course) {
+            $courseId = (string) ($course['id'] ?? '');
+            if ($courseId === '') {
+                continue;
+            }
+            $workResponse = $responses["work_{$courseId}"] ?? null;
+            if (! $workResponse instanceof Response || $workResponse->failed()) {
+                continue;
+            }
+            foreach ((array) data_get($workResponse->json(), 'courseWork', []) as $work) {
+                if (is_array($work) && ! empty($work['id'])) {
+                    $allUids[] = 'gcr_'.(string) $work['id'];
+                }
+            }
+        }
+
+        $allUids = array_values(array_unique($allUids));
+        $existingByUid = $allUids !== []
+            ? Task::query()->whereIn('external_uid', $allUids)->get()->keyBy('external_uid')
+            : collect();
+
         $created = 0;
         $updated = 0;
         $skipped = 0;
@@ -113,7 +135,8 @@ class GoogleClassroomService
                 }
 
                 $externalUid = "gcr_{$workId}";
-                $existing = Task::query()->where('external_uid', $externalUid)->first();
+                /** @var ?Task $existing */
+                $existing = $existingByUid->get($externalUid);
                 $submissionState = strtoupper((string) ($submissionStates[$workId] ?? ''));
 
                 if ($submissionState === 'TURNED_IN') {
@@ -130,21 +153,24 @@ class GoogleClassroomService
                     ? mb_substr((string) $work['alternateLink'], 0, 1000)
                     : $existing?->link;
 
-                $task = Task::updateOrCreate(
-                    ['external_uid' => $externalUid],
-                    [
-                        'title' => mb_substr($fullTitle, 0, 255),
-                        'source' => Task::SOURCE_KULIAH,
-                        'deadline' => $deadline,
-                        'link' => $link,
-                        'status' => $existing?->status ?? Task::STATUS_PENDING,
-                    ]
-                );
+                $attributes = [
+                    'title' => mb_substr($fullTitle, 0, 255),
+                    'source' => Task::SOURCE_KULIAH,
+                    'deadline' => $deadline,
+                    'link' => $link,
+                    'status' => $existing?->status ?? Task::STATUS_PENDING,
+                ];
 
-                if ($task->wasRecentlyCreated) {
-                    $created++;
-                } else {
+                if ($existing !== null) {
+                    $existing->fill($attributes);
+                    if ($existing->isDirty()) {
+                        $existing->save();
+                    }
                     $updated++;
+                } else {
+                    $createdTask = Task::query()->create(['external_uid' => $externalUid, ...$attributes]);
+                    $existingByUid->put($externalUid, $createdTask);
+                    $created++;
                 }
             }
         }

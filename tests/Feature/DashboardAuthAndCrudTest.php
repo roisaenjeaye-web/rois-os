@@ -7,9 +7,12 @@ use App\Models\Cashflow;
 use App\Models\ClassSchedule;
 use App\Models\Note;
 use App\Models\Task;
+use App\Services\BudgetService;
 use App\Services\StudentLifeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class DashboardAuthAndCrudTest extends TestCase
@@ -267,5 +270,91 @@ class DashboardAuthAndCrudTest extends TestCase
             ->get('/dashboard?tab=notes')
             ->assertOk()
             ->assertSee('filterNotesByTag');
+    }
+
+    public function test_budget_usage_cache_hits_on_repeated_reads_and_invalidates_on_cashflow_change(): void
+    {
+        Cache::store('array')->flush();
+        $now = Carbon::create(2026, 12, 23, 14, 0, 0, 'Asia/Jakarta');
+
+        Cashflow::query()->create([
+            'type' => 'expense',
+            'category' => 'Kopi',
+            'amount' => 45000,
+            'logged_at' => $now,
+        ]);
+
+        $budget = app(BudgetService::class);
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        $first = $budget->getUsageSummary($now);
+        $firstQueries = count(DB::getQueryLog());
+
+        DB::flushQueryLog();
+        $second = $budget->getUsageSummary($now);
+        $secondQueries = count(DB::getQueryLog());
+
+        $this->assertGreaterThan(0, $firstQueries);
+        $this->assertSame(0, $secondQueries);
+        $this->assertSame(45000, $first['daily']['spent']);
+        $this->assertSame($first, $second);
+
+        Cashflow::query()->create([
+            'type' => 'expense',
+            'category' => 'Makan',
+            'amount' => 15000,
+            'logged_at' => $now,
+        ]);
+
+        $third = $budget->getUsageSummary($now);
+        DB::disableQueryLog();
+
+        $this->assertSame(60000, $third['daily']['spent']);
+    }
+
+    public function test_dashboard_tab_lazy_loading_skips_off_tab_payloads_and_keeps_sidebar_counts(): void
+    {
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+
+        Note::query()->create(['title' => 'Note 1', 'content' => 'Isi 1']);
+        Note::query()->create(['title' => 'Note 2', 'content' => 'Isi 2']);
+        Task::factory()->create([
+            'title' => 'Tugas Lazy Check',
+            'source' => Task::SOURCE_PRIBADI,
+            'deadline' => now('Asia/Jakarta')->addDays(2),
+            'status' => Task::STATUS_PENDING,
+        ]);
+        ClassSchedule::query()->create([
+            'day_of_week' => 'monday',
+            'course_name' => 'Pemrograman Web',
+            'start_time' => '08:00:00',
+            'end_time' => '10:00:00',
+            'is_active' => true,
+        ]);
+        Cashflow::query()->create([
+            'type' => 'income',
+            'category' => 'Freelance',
+            'amount' => 200000,
+            'logged_at' => now('Asia/Jakarta'),
+        ]);
+
+        $this->withSession($session)
+            ->get('/dashboard?tab=notes')
+            ->assertOk()
+            ->assertViewHas('cashflowAnalytics', null)
+            ->assertViewHas('calendarShareInitial', null)
+            ->assertViewHas('engagement', null)
+            ->assertViewHas('taskCountdowns', [])
+            ->assertViewHas('notesCount', 2)
+            ->assertViewHas('todayStats', fn (array $stats): bool => $stats['pending_tasks'] === 1 && $stats['active_schedules'] === 1)
+            ->assertViewHas('cashflowSummary', fn (array $summary): bool => $summary['total_count'] === 1 && $summary['balance']['net'] === 200000);
+
+        $this->withSession($session)
+            ->get('/dashboard?tab=overview')
+            ->assertOk()
+            ->assertViewHas('cashflowAnalytics', fn ($analytics): bool => is_array($analytics))
+            ->assertViewHas('engagement', fn ($engagement): bool => is_array($engagement));
     }
 }

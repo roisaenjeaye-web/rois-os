@@ -23,7 +23,6 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -60,97 +59,261 @@ class DashboardController extends Controller
             $activeSection = 'cashflows';
         }
 
-        $weekStart = $now->copy()->startOfWeek();
-        $weekEnd = $now->copy()->endOfWeek();
-        $monthStart = $now->copy()->startOfMonth();
-        $monthEnd = $now->copy()->endOfMonth();
+        $weekStartStr = $now->copy()->startOfWeek()->format('Y-m-d H:i:s');
+        $weekEndStr = $now->copy()->endOfWeek()->format('Y-m-d H:i:s');
+        $monthStartStr = $now->copy()->startOfMonth()->format('Y-m-d H:i:s');
+        $monthEndStr = $now->copy()->endOfMonth()->format('Y-m-d H:i:s');
 
-        $allCashflows = Cashflow::query()->orderByDesc('logged_at')->orderByDesc('id')->get();
+        $cfAgg = Cashflow::query()
+            ->selectRaw(
+                'COUNT(*) AS total_count, '
+                .'COALESCE(SUM(CASE WHEN type = ? THEN amount ELSE 0 END), 0) AS all_income, '
+                .'COALESCE(SUM(CASE WHEN type = ? THEN amount ELSE 0 END), 0) AS all_expense, '
+                .'COALESCE(SUM(CASE WHEN type = ? AND logged_at BETWEEN ? AND ? THEN amount ELSE 0 END), 0) AS week_income, '
+                .'COALESCE(SUM(CASE WHEN type = ? AND logged_at BETWEEN ? AND ? THEN amount ELSE 0 END), 0) AS week_expense, '
+                .'COALESCE(SUM(CASE WHEN type = ? AND logged_at BETWEEN ? AND ? THEN amount ELSE 0 END), 0) AS month_income, '
+                .'COALESCE(SUM(CASE WHEN type = ? AND logged_at BETWEEN ? AND ? THEN amount ELSE 0 END), 0) AS month_expense',
+                [
+                    Cashflow::TYPE_INCOME,
+                    Cashflow::TYPE_EXPENSE,
+                    Cashflow::TYPE_INCOME, $weekStartStr, $weekEndStr,
+                    Cashflow::TYPE_EXPENSE, $weekStartStr, $weekEndStr,
+                    Cashflow::TYPE_INCOME, $monthStartStr, $monthEndStr,
+                    Cashflow::TYPE_EXPENSE, $monthStartStr, $monthEndStr,
+                ]
+            )
+            ->first();
+
+        $allInc = (int) ($cfAgg?->all_income ?? 0);
+        $allExp = (int) ($cfAgg?->all_expense ?? 0);
+        $wkInc = (int) ($cfAgg?->week_income ?? 0);
+        $wkExp = (int) ($cfAgg?->week_expense ?? 0);
+        $moInc = (int) ($cfAgg?->month_income ?? 0);
+        $moExp = (int) ($cfAgg?->month_expense ?? 0);
+
         $cashflowSummary = [
-            'balance' => $this->summarizeCashflows($allCashflows),
-            'week' => $this->summarizeCashflows(
-                $allCashflows->filter(fn (Cashflow $item): bool => $item->logged_at->betweenIncluded($weekStart, $weekEnd))
-            ),
-            'month' => $this->summarizeCashflows(
-                $allCashflows->filter(fn (Cashflow $item): bool => $item->logged_at->betweenIncluded($monthStart, $monthEnd))
-            ),
+            'total_count' => (int) ($cfAgg?->total_count ?? 0),
+            'balance' => ['income' => $allInc, 'expense' => $allExp, 'net' => $allInc - $allExp],
+            'week' => ['income' => $wkInc, 'expense' => $wkExp, 'net' => $wkInc - $wkExp],
+            'month' => ['income' => $moInc, 'expense' => $moExp, 'net' => $moInc - $moExp],
         ];
 
-        $allTrades = TradeLog::query()->orderByDesc('traded_at')->orderByDesc('id')->get();
+        $trAgg = TradeLog::query()
+            ->selectRaw(
+                'COUNT(*) AS total_count, '
+                .'SUM(CASE WHEN traded_at BETWEEN ? AND ? THEN 1 ELSE 0 END) AS week_total, '
+                .'SUM(CASE WHEN traded_at BETWEEN ? AND ? AND result = ? THEN 1 ELSE 0 END) AS week_wins, '
+                .'SUM(CASE WHEN traded_at BETWEEN ? AND ? AND result = ? THEN 1 ELSE 0 END) AS week_losses, '
+                .'SUM(CASE WHEN traded_at BETWEEN ? AND ? AND result = ? THEN 1 ELSE 0 END) AS week_bes, '
+                .'COALESCE(SUM(CASE WHEN traded_at BETWEEN ? AND ? THEN pnl_amount ELSE 0 END), 0) AS week_pnl, '
+                .'SUM(CASE WHEN traded_at BETWEEN ? AND ? THEN 1 ELSE 0 END) AS month_total, '
+                .'SUM(CASE WHEN traded_at BETWEEN ? AND ? AND result = ? THEN 1 ELSE 0 END) AS month_wins, '
+                .'SUM(CASE WHEN traded_at BETWEEN ? AND ? AND result = ? THEN 1 ELSE 0 END) AS month_losses, '
+                .'SUM(CASE WHEN traded_at BETWEEN ? AND ? AND result = ? THEN 1 ELSE 0 END) AS month_bes, '
+                .'COALESCE(SUM(CASE WHEN traded_at BETWEEN ? AND ? THEN pnl_amount ELSE 0 END), 0) AS month_pnl',
+                [
+                    $weekStartStr, $weekEndStr,
+                    $weekStartStr, $weekEndStr, TradeLog::RESULT_WIN,
+                    $weekStartStr, $weekEndStr, TradeLog::RESULT_LOSS,
+                    $weekStartStr, $weekEndStr, TradeLog::RESULT_BE,
+                    $weekStartStr, $weekEndStr,
+                    $monthStartStr, $monthEndStr,
+                    $monthStartStr, $monthEndStr, TradeLog::RESULT_WIN,
+                    $monthStartStr, $monthEndStr, TradeLog::RESULT_LOSS,
+                    $monthStartStr, $monthEndStr, TradeLog::RESULT_BE,
+                    $monthStartStr, $monthEndStr,
+                ]
+            )
+            ->first();
+
+        $wTotal = (int) ($trAgg?->week_total ?? 0);
+        $wWins = (int) ($trAgg?->week_wins ?? 0);
+        $mTotal = (int) ($trAgg?->month_total ?? 0);
+        $mWins = (int) ($trAgg?->month_wins ?? 0);
+
         $tradeSummary = [
-            'week' => $this->summarizeTrades(
-                $allTrades->filter(fn (TradeLog $item): bool => $item->traded_at->betweenIncluded($weekStart, $weekEnd))
-            ),
-            'month' => $this->summarizeTrades(
-                $allTrades->filter(fn (TradeLog $item): bool => $item->traded_at->betweenIncluded($monthStart, $monthEnd))
-            ),
+            'total_count' => (int) ($trAgg?->total_count ?? 0),
+            'week' => [
+                'total' => $wTotal,
+                'wins' => $wWins,
+                'losses' => (int) ($trAgg?->week_losses ?? 0),
+                'bes' => (int) ($trAgg?->week_bes ?? 0),
+                'pnl' => round((float) ($trAgg?->week_pnl ?? 0), 2),
+                'win_rate' => $wTotal > 0 ? round(($wWins / $wTotal) * 100, 1) : 0.0,
+            ],
+            'month' => [
+                'total' => $mTotal,
+                'wins' => $mWins,
+                'losses' => (int) ($trAgg?->month_losses ?? 0),
+                'bes' => (int) ($trAgg?->month_bes ?? 0),
+                'pnl' => round((float) ($trAgg?->month_pnl ?? 0), 2),
+                'win_rate' => $mTotal > 0 ? round(($mWins / $mTotal) * 100, 1) : 0.0,
+            ],
         ];
 
-        $tasks = Task::query()
-            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
-            ->orderBy('deadline')
-            ->get();
+        $needsFullTasks = in_array($activeTab, ['overview', 'tasks'], true);
+        if ($needsFullTasks) {
+            $tasks = Task::query()
+                ->select(['id', 'title', 'source', 'deadline', 'status', 'link', 'reminded_stage'])
+                ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+                ->orderBy('deadline')
+                ->get();
+            $pendingTasksCount = $tasks->where('status', Task::STATUS_PENDING)->count();
+            $urgentTasksCount = $tasks->where('status', Task::STATUS_PENDING)
+                ->filter(fn (Task $t): bool => $t->deadline->lte($now->copy()->addDays(3)->endOfDay()))
+                ->count();
+        } else {
+            $tasks = collect();
+            $taskAgg = Task::query()
+                ->pending()
+                ->selectRaw(
+                    'COUNT(*) AS pending_count, SUM(CASE WHEN deadline <= ? THEN 1 ELSE 0 END) AS urgent_count',
+                    [$now->copy()->addDays(3)->endOfDay()->format('Y-m-d H:i:s')]
+                )
+                ->first();
+            $pendingTasksCount = (int) ($taskAgg?->pending_count ?? 0);
+            $urgentTasksCount = (int) ($taskAgg?->urgent_count ?? 0);
+        }
 
-        $dayOrderSql = "CASE day_of_week
-            WHEN 'monday' THEN 1
-            WHEN 'tuesday' THEN 2
-            WHEN 'wednesday' THEN 3
-            WHEN 'thursday' THEN 4
-            WHEN 'friday' THEN 5
-            WHEN 'saturday' THEN 6
-            WHEN 'sunday' THEN 7
-            ELSE 8 END";
+        $todayDay = mb_strtolower($now->englishDayOfWeek);
+        $needsFullSchedules = in_array($activeTab, ['overview', 'schedules', 'attendance', 'input'], true);
 
-        $schedules = ClassSchedule::query()
-            ->orderByRaw($dayOrderSql)
-            ->orderBy('start_time')
-            ->get();
+        if ($needsFullSchedules) {
+            $dayOrderSql = "CASE day_of_week
+                WHEN 'monday' THEN 1
+                WHEN 'tuesday' THEN 2
+                WHEN 'wednesday' THEN 3
+                WHEN 'thursday' THEN 4
+                WHEN 'friday' THEN 5
+                WHEN 'saturday' THEN 6
+                WHEN 'sunday' THEN 7
+                ELSE 8 END";
+
+            $schedules = ClassSchedule::query()
+                ->select(['id', 'day_of_week', 'course_name', 'start_time', 'end_time', 'room_or_link', 'is_active'])
+                ->orderByRaw($dayOrderSql)
+                ->orderBy('start_time')
+                ->get();
+            $activeSchedulesCount = $schedules->where('is_active', true)->count();
+            $classesTodayCount = $schedules->where('is_active', true)->where('day_of_week', $todayDay)->count();
+        } else {
+            $schedules = collect();
+            $schedAgg = ClassSchedule::query()
+                ->active()
+                ->selectRaw('COUNT(*) AS active_count, SUM(CASE WHEN day_of_week = ? THEN 1 ELSE 0 END) AS today_count', [$todayDay])
+                ->first();
+            $activeSchedulesCount = (int) ($schedAgg?->active_count ?? 0);
+            $classesTodayCount = (int) ($schedAgg?->today_count ?? 0);
+        }
 
         $bettaSchedules = BettaSchedule::query()
+            ->select(['id', 'tank_name', 'activity', 'schedule_type', 'schedule_value', 'last_done_at', 'notes', 'is_active'])
             ->orderByDesc('is_active')
             ->orderBy('id')
             ->get();
 
         $noteSearch = trim((string) $request->query('q', ''));
-        $notes = Note::query()
-            ->when($noteSearch !== '', function ($query) use ($noteSearch): void {
-                $like = '%'.$noteSearch.'%';
-                $query->where(function ($sub) use ($like): void {
-                    $sub->where('title', 'like', $like)
-                        ->orWhere('content', 'like', $like)
-                        ->orWhere('tags', 'like', $like);
-                });
-            })
-            ->latest()
-            ->get();
+        if ($activeTab === 'notes') {
+            $notes = Note::query()
+                ->when($noteSearch !== '', function ($query) use ($noteSearch): void {
+                    $like = '%'.$noteSearch.'%';
+                    $query->where(function ($sub) use ($like): void {
+                        $sub->where('title', 'like', $like)
+                            ->orWhere('content', 'like', $like)
+                            ->orWhere('tags', 'like', $like);
+                    });
+                })
+                ->latest()
+                ->limit(100)
+                ->get();
+            $notesCount = $noteSearch === '' ? $notes->count() : Note::query()->count();
+        } else {
+            $notes = collect();
+            $notesCount = Note::query()->count();
+        }
 
-        $todayDay = mb_strtolower($now->englishDayOfWeek);
+        $todayBetta = $bettaSchedules
+            ->filter(fn (BettaSchedule $item): bool => $item->isDueOn($now))
+            ->values();
+
         $todayStats = [
-            'classes_today' => $schedules->where('is_active', true)->where('day_of_week', $todayDay)->count(),
-            'betta_due_today' => $bettaSchedules->filter(fn (BettaSchedule $item): bool => $item->isDueOn($now))->count(),
-            'pending_tasks' => $tasks->where('status', Task::STATUS_PENDING)->count(),
-            'urgent_tasks' => $tasks->where('status', Task::STATUS_PENDING)
-                ->filter(fn (Task $t): bool => $t->deadline->lte($now->copy()->addDays(3)->endOfDay()))
-                ->count(),
+            'classes_today' => $classesTodayCount,
+            'active_schedules' => $activeSchedulesCount,
+            'betta_due_today' => $todayBetta->count(),
+            'pending_tasks' => $pendingTasksCount,
+            'urgent_tasks' => $urgentTasksCount,
             'today_label' => (ClassSchedule::DAY_LABELS[$todayDay] ?? $todayDay).', '.$now->format('d M Y'),
         ];
 
-        $attendanceSummaries = $studentLife->getCourseAttendanceSummary($now);
-        $attendances = CourseAttendance::query()->orderByDesc('attended_at')->orderByDesc('id')->limit(50)->get();
+        $needsAttendance = in_array($activeTab, ['overview', 'attendance'], true);
+        if ($needsAttendance) {
+            $attendanceRecords = CourseAttendance::query()
+                ->orderByDesc('attended_at')
+                ->orderByDesc('id')
+                ->get(['id', 'class_schedule_id', 'course_name', 'meeting_number', 'status', 'notes', 'attended_at']);
+            $attendanceSummaries = $studentLife->getCourseAttendanceSummary($now, $schedules, $attendanceRecords);
+            $attendances = $activeTab === 'attendance' ? $attendanceRecords->take(50)->values() : collect();
+            $attendanceCourseCount = count($attendanceSummaries);
+        } else {
+            $attendanceSummaries = [];
+            $attendances = collect();
+            $attendanceCourseCount = $activeSchedulesCount;
+        }
+
         $lifestyleSummary = $studentLife->getLifestyleSummary($now);
-        $lifestyleLogs = LifestyleLog::query()->orderByDesc('logged_at')->orderByDesc('id')->limit(50)->get();
+        $lifestyleLogs = $activeTab === 'lifestyle'
+            ? LifestyleLog::query()->orderByDesc('logged_at')->orderByDesc('id')->limit(50)->get()
+            : collect();
+
         $kingdomSummary = $studentLife->getKingdomSummary($now);
-        $kingdomEvents = KingdomEvent::query()->orderByDesc('occurred_at')->orderByDesc('id')->limit(50)->get();
+        if ($activeTab === 'kingdom') {
+            $kingdomEvents = KingdomEvent::query()->orderByDesc('occurred_at')->orderByDesc('id')->limit(50)->get();
+        } elseif ($activeTab === 'overview') {
+            $kingdomEvents = KingdomEvent::query()
+                ->whereIn('status', [KingdomEvent::STATUS_OPEN, KingdomEvent::STATUS_IN_PROGRESS])
+                ->orderByDesc('occurred_at')
+                ->limit(4)
+                ->get();
+        } else {
+            $kingdomEvents = collect();
+        }
+
         $goalsSummary = $studentLife->getGoalsSummary();
-        $goals = Goal::query()->orderBy('status')->orderBy('category')->orderBy('id')->get();
+        if (in_array($activeTab, ['goals', 'input'], true)) {
+            $goals = Goal::query()->orderBy('status')->orderBy('category')->orderBy('id')->get();
+        } elseif ($activeTab === 'overview') {
+            $goals = Goal::query()->active()->orderBy('category')->orderBy('id')->limit(4)->get();
+        } else {
+            $goals = collect();
+        }
 
         $todayClasses = $schedules
             ->where('is_active', true)
             ->where('day_of_week', $todayDay)
             ->values();
-        $todayBetta = $bettaSchedules
-            ->filter(fn (BettaSchedule $item): bool => $item->isDueOn($now))
-            ->values();
+
+        if ($activeTab === 'cashflows') {
+            $cashflows = Cashflow::query()->orderByDesc('logged_at')->orderByDesc('id')->limit(150)->get();
+            $analyticsWindowStart = $now->copy()->subMonthsNoOverflow(5)->startOfMonth();
+            $analyticsRows = Cashflow::query()
+                ->where('logged_at', '>=', $analyticsWindowStart)
+                ->orderByDesc('logged_at')
+                ->get(['type', 'category', 'amount', 'notes', 'logged_at']);
+            $cashflowAnalytics = $budgetService->getCashflowAnalytics($analyticsRows, $now);
+        } elseif ($activeTab === 'overview') {
+            $cashflows = Cashflow::query()->orderByDesc('logged_at')->orderByDesc('id')->limit(5)->get();
+            $sparkRows = Cashflow::query()
+                ->where('logged_at', '>=', $now->copy()->subDays(6)->startOfDay())
+                ->get(['type', 'category', 'amount', 'notes', 'logged_at']);
+            $cashflowAnalytics = $budgetService->getCashflowAnalytics($sparkRows, $now);
+        } else {
+            $cashflows = collect();
+            $cashflowAnalytics = null;
+        }
+
+        $trades = $activeTab === 'trades'
+            ? TradeLog::query()->orderByDesc('traded_at')->orderByDesc('id')->limit(100)->get()
+            : collect();
 
         $budgetUsage = $budgetService->getUsageSummary($now);
         $nextPendingTask = $tasks
@@ -169,11 +332,13 @@ class DashboardController extends Controller
             'tasks' => $tasks,
             'schedules' => $schedules,
             'bettaSchedules' => $bettaSchedules,
-            'cashflows' => $allCashflows,
-            'trades' => $allTrades,
+            'cashflows' => $cashflows,
+            'trades' => $trades,
             'notes' => $notes,
+            'notesCount' => $notesCount,
             'noteSearch' => $noteSearch,
             'attendanceSummaries' => $attendanceSummaries,
+            'attendanceCourseCount' => $attendanceCourseCount,
             'attendances' => $attendances,
             'lifestyleSummary' => $lifestyleSummary,
             'lifestyleLogs' => $lifestyleLogs,
@@ -181,31 +346,30 @@ class DashboardController extends Controller
             'kingdomEvents' => $kingdomEvents,
             'goalsSummary' => $goalsSummary,
             'goals' => $goals,
-            'aiConfigured' => $deepSeek->isConfigured(),
+            'aiConfigured' => $activeTab === 'goals' ? $deepSeek->isConfigured() : false,
             'kingdomUrl' => trim((string) config('services.kingdom_jockey.url')),
             'kingdomAdminUrl' => trim((string) config('services.kingdom_jockey.admin_url')),
             'icsConfigured' => trim((string) config('services.rois.campus_ics_url')) !== '',
             'budgetUsage' => $budgetUsage,
-            'cashflowAnalytics' => $budgetService->getCashflowAnalytics($allCashflows, $now),
-            'calendarIcsUrl' => trim((string) config('services.rois.cron_secret')) !== ''
+            'cashflowAnalytics' => $cashflowAnalytics,
+            'calendarIcsUrl' => $activeTab === 'calendar' && trim((string) config('services.rois.cron_secret')) !== ''
                 ? route('api.calendar.ics', ['token' => (string) config('services.rois.cron_secret')])
                 : null,
-            'calendarShareInitial' => $calendar->buildShareSummary(
-                $now->copy(),
-                $now->copy()->addDays(6),
-                ['schedule', 'task'],
-                'agenda'
-            ),
-            'taskCountdowns' => $tasks->mapWithKeys(
-                fn (Task $t): array => [$t->id => $reminders->describeCountdown($t, $now)]
-            )->all(),
-            'nextReminderCheckpoint' => $reminders->getNextUpcomingCheckpoint($now),
-            'engagement' => $studentLife->getEngagementSummary(
-                $now,
-                $todayClasses->count(),
-                $todayBetta->count(),
-                $budgetUsage['daily']['level'] !== 'exceeded'
-            ),
+            'calendarShareInitial' => $activeTab === 'calendar'
+                ? $calendar->buildShareSummary($now->copy(), $now->copy()->addDays(6), ['schedule', 'task'], 'agenda')
+                : null,
+            'taskCountdowns' => $activeTab === 'tasks'
+                ? $tasks->mapWithKeys(fn (Task $t): array => [$t->id => $reminders->describeCountdown($t, $now)])->all()
+                : [],
+            'nextReminderCheckpoint' => $pendingTasksCount > 0 ? $reminders->getNextUpcomingCheckpoint($now) : null,
+            'engagement' => $activeTab === 'overview'
+                ? $studentLife->getEngagementSummary(
+                    $now,
+                    $todayClasses->count(),
+                    $todayBetta->count(),
+                    $budgetUsage['daily']['level'] !== 'exceeded'
+                )
+                : null,
             'nextPendingTask' => $nextPendingTask,
         ]);
     }
@@ -871,45 +1035,6 @@ class DashboardController extends Controller
         };
 
         return round($normalized, 2);
-    }
-
-    /**
-     * @param  Collection<int, Cashflow>  $items
-     * @return array{income: int, expense: int, net: int}
-     */
-    protected function summarizeCashflows(Collection $items): array
-    {
-        $income = (int) $items->where('type', Cashflow::TYPE_INCOME)->sum('amount');
-        $expense = (int) $items->where('type', Cashflow::TYPE_EXPENSE)->sum('amount');
-
-        return [
-            'income' => $income,
-            'expense' => $expense,
-            'net' => $income - $expense,
-        ];
-    }
-
-    /**
-     * @param  Collection<int, TradeLog>  $items
-     * @return array{total: int, wins: int, losses: int, bes: int, pnl: float, win_rate: float}
-     */
-    protected function summarizeTrades(Collection $items): array
-    {
-        $total = $items->count();
-        $wins = $items->where('result', TradeLog::RESULT_WIN)->count();
-        $losses = $items->where('result', TradeLog::RESULT_LOSS)->count();
-        $bes = $items->where('result', TradeLog::RESULT_BE)->count();
-        $pnl = round((float) $items->sum('pnl_amount'), 2);
-        $winRate = $total > 0 ? round(($wins / $total) * 100, 1) : 0.0;
-
-        return [
-            'total' => $total,
-            'wins' => $wins,
-            'losses' => $losses,
-            'bes' => $bes,
-            'pnl' => $pnl,
-            'win_rate' => $winRate,
-        ];
     }
 
     protected function redirectFromRequest(Request $request, string $defaultTab, string $flashKey, string $message, ?string $defaultSection = null): RedirectResponse

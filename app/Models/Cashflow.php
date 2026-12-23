@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\CashflowFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Cashflow extends Model
 {
@@ -25,6 +26,16 @@ class Cashflow extends Model
         'notes',
         'logged_at',
     ];
+
+    protected static function booted(): void
+    {
+        $flush = static function (): void {
+            Cache::store('array')->forget('rois_budget_usage_cache');
+        };
+
+        static::saved($flush);
+        static::deleted($flush);
+    }
 
     /**
      * @return array<string, string>

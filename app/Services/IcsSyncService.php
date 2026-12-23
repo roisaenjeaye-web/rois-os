@@ -36,12 +36,21 @@ class IcsSyncService
         }
 
         $events = $this->parseEvents($response->body());
+        $uids = array_values(array_unique(array_filter(array_map(
+            static fn (array $e): string => trim((string) ($e['uid'] ?? '')),
+            $events
+        ))));
+
+        $existingByUid = $uids !== []
+            ? Task::query()->whereIn('external_uid', $uids)->get()->keyBy('external_uid')
+            : collect();
+
         $created = 0;
         $updated = 0;
         $skipped = 0;
 
         foreach ($events as $event) {
-            $uid = $event['uid'] ?? '';
+            $uid = trim((string) ($event['uid'] ?? ''));
             $summary = $event['summary'] ?? '';
             $deadline = $event['deadline'] ?? null;
 
@@ -51,23 +60,26 @@ class IcsSyncService
                 continue;
             }
 
-            $existing = Task::query()->where('external_uid', $uid)->first();
+            /** @var ?Task $existing */
+            $existing = $existingByUid->get($uid);
+            $attributes = [
+                'title' => mb_substr($summary, 0, 255),
+                'source' => Task::SOURCE_KULIAH,
+                'deadline' => $deadline,
+                'link' => $event['link'] ?? $existing?->link,
+                'status' => $existing?->status ?? Task::STATUS_PENDING,
+            ];
 
-            $task = Task::updateOrCreate(
-                ['external_uid' => $uid],
-                [
-                    'title' => mb_substr($summary, 0, 255),
-                    'source' => Task::SOURCE_KULIAH,
-                    'deadline' => $deadline,
-                    'link' => $event['link'] ?? $existing?->link,
-                    'status' => $existing?->status ?? Task::STATUS_PENDING,
-                ]
-            );
-
-            if ($task->wasRecentlyCreated) {
-                $created++;
-            } else {
+            if ($existing !== null) {
+                $existing->fill($attributes);
+                if ($existing->isDirty()) {
+                    $existing->save();
+                }
                 $updated++;
+            } else {
+                $createdTask = Task::query()->create(['external_uid' => $uid, ...$attributes]);
+                $existingByUid->put($uid, $createdTask);
+                $created++;
             }
         }
 

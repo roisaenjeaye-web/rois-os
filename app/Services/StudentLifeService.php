@@ -95,11 +95,19 @@ class StudentLifeService
      *     is_warning: bool
      * }>
      */
-    public function getCourseAttendanceSummary(?CarbonInterface $now = null): array
-    {
+    public function getCourseAttendanceSummary(
+        ?CarbonInterface $now = null,
+        ?Collection $preloadedSchedules = null,
+        ?Collection $preloadedRecords = null,
+    ): array {
         $today = ($now ?? now('Asia/Jakarta'))->copy()->timezone('Asia/Jakarta');
-        $schedules = ClassSchedule::query()->active()->orderBy('course_name')->get();
-        $allRecords = CourseAttendance::query()->orderByDesc('attended_at')->get();
+        $schedules = $preloadedSchedules !== null
+            ? $preloadedSchedules->where('is_active', true)->sortBy('course_name')->values()
+            : ClassSchedule::query()->active()->orderBy('course_name')->get(['id', 'course_name', 'is_active']);
+
+        $allRecords = $preloadedRecords ?? CourseAttendance::query()
+            ->orderByDesc('attended_at')
+            ->get(['id', 'class_schedule_id', 'course_name', 'status', 'attended_at']);
 
         $coursesByName = [];
         foreach ($schedules as $schedule) {
@@ -211,22 +219,48 @@ class StudentLifeService
     public function getLifestyleSummary(?CarbonInterface $now = null): array
     {
         $target = ($now ?? now('Asia/Jakarta'))->copy()->timezone('Asia/Jakarta');
-        $todayStart = $target->copy()->startOfDay();
-        $todayEnd = $target->copy()->endOfDay();
-        $weekStart = $target->copy()->startOfWeek();
-        $weekEnd = $target->copy()->endOfWeek();
+        $todayStart = $target->copy()->startOfDay()->format('Y-m-d H:i:s');
+        $todayEnd = $target->copy()->endOfDay()->format('Y-m-d H:i:s');
+        $weekStart = $target->copy()->startOfWeek()->format('Y-m-d H:i:s');
+        $weekEnd = $target->copy()->endOfWeek()->format('Y-m-d H:i:s');
 
-        $weekLogs = LifestyleLog::query()
+        $woCat = LifestyleLog::CATEGORY_WORKOUT;
+        $gmCat = LifestyleLog::CATEGORY_GAMING;
+
+        $row = LifestyleLog::query()
             ->whereBetween('logged_at', [$weekStart, $weekEnd])
-            ->get();
-
-        $todayLogs = $weekLogs->filter(
-            fn (LifestyleLog $item): bool => $item->logged_at->betweenIncluded($todayStart, $todayEnd)
-        );
+            ->selectRaw(
+                'SUM(CASE WHEN category = ? AND logged_at BETWEEN ? AND ? THEN 1 ELSE 0 END) AS today_wo_sessions, '
+                .'COALESCE(SUM(CASE WHEN category = ? AND logged_at BETWEEN ? AND ? THEN duration_minutes ELSE 0 END), 0) AS today_wo_minutes, '
+                .'SUM(CASE WHEN category = ? AND logged_at BETWEEN ? AND ? THEN 1 ELSE 0 END) AS today_gm_sessions, '
+                .'COALESCE(SUM(CASE WHEN category = ? AND logged_at BETWEEN ? AND ? THEN duration_minutes ELSE 0 END), 0) AS today_gm_minutes, '
+                .'SUM(CASE WHEN category = ? THEN 1 ELSE 0 END) AS week_wo_sessions, '
+                .'COALESCE(SUM(CASE WHEN category = ? THEN duration_minutes ELSE 0 END), 0) AS week_wo_minutes, '
+                .'SUM(CASE WHEN category = ? THEN 1 ELSE 0 END) AS week_gm_sessions, '
+                .'COALESCE(SUM(CASE WHEN category = ? THEN duration_minutes ELSE 0 END), 0) AS week_gm_minutes',
+                [
+                    $woCat, $todayStart, $todayEnd,
+                    $woCat, $todayStart, $todayEnd,
+                    $gmCat, $todayStart, $todayEnd,
+                    $gmCat, $todayStart, $todayEnd,
+                    $woCat, $woCat, $gmCat, $gmCat,
+                ]
+            )
+            ->first();
 
         return [
-            'today' => $this->aggregateLifestyleLogs($todayLogs),
-            'week' => $this->aggregateLifestyleLogs($weekLogs),
+            'today' => [
+                'workout_sessions' => (int) ($row?->today_wo_sessions ?? 0),
+                'workout_minutes' => (int) ($row?->today_wo_minutes ?? 0),
+                'gaming_sessions' => (int) ($row?->today_gm_sessions ?? 0),
+                'gaming_minutes' => (int) ($row?->today_gm_minutes ?? 0),
+            ],
+            'week' => [
+                'workout_sessions' => (int) ($row?->week_wo_sessions ?? 0),
+                'workout_minutes' => (int) ($row?->week_wo_minutes ?? 0),
+                'gaming_sessions' => (int) ($row?->week_gm_sessions ?? 0),
+                'gaming_minutes' => (int) ($row?->week_gm_minutes ?? 0),
+            ],
         ];
     }
 
@@ -236,20 +270,37 @@ class StudentLifeService
     public function getKingdomSummary(?CarbonInterface $now = null): array
     {
         $target = ($now ?? now('Asia/Jakarta'))->copy()->timezone('Asia/Jakarta');
+        $todayStart = $target->copy()->startOfDay()->format('Y-m-d H:i:s');
+        $todayEnd = $target->copy()->endOfDay()->format('Y-m-d H:i:s');
+        $weekStart = $target->copy()->startOfWeek()->format('Y-m-d H:i:s');
+        $weekEnd = $target->copy()->endOfWeek()->format('Y-m-d H:i:s');
+        $monthStart = $target->copy()->startOfMonth()->format('Y-m-d H:i:s');
+        $monthEnd = $target->copy()->endOfMonth()->format('Y-m-d H:i:s');
+
+        $row = KingdomEvent::query()
+            ->selectRaw(
+                'SUM(CASE WHEN status IN (?, ?) THEN 1 ELSE 0 END) AS open_count, '
+                .'SUM(CASE WHEN occurred_at BETWEEN ? AND ? THEN 1 ELSE 0 END) AS today_count, '
+                .'COALESCE(SUM(CASE WHEN occurred_at BETWEEN ? AND ? THEN amount ELSE 0 END), 0) AS week_amount, '
+                .'COALESCE(SUM(CASE WHEN occurred_at BETWEEN ? AND ? THEN amount ELSE 0 END), 0) AS month_amount',
+                [
+                    KingdomEvent::STATUS_OPEN,
+                    KingdomEvent::STATUS_IN_PROGRESS,
+                    $todayStart,
+                    $todayEnd,
+                    $weekStart,
+                    $weekEnd,
+                    $monthStart,
+                    $monthEnd,
+                ]
+            )
+            ->first();
 
         return [
-            'open_count' => KingdomEvent::query()
-                ->whereIn('status', [KingdomEvent::STATUS_OPEN, KingdomEvent::STATUS_IN_PROGRESS])
-                ->count(),
-            'today_count' => KingdomEvent::query()
-                ->whereBetween('occurred_at', [$target->copy()->startOfDay(), $target->copy()->endOfDay()])
-                ->count(),
-            'week_amount' => (int) KingdomEvent::query()
-                ->whereBetween('occurred_at', [$target->copy()->startOfWeek(), $target->copy()->endOfWeek()])
-                ->sum('amount'),
-            'month_amount' => (int) KingdomEvent::query()
-                ->whereBetween('occurred_at', [$target->copy()->startOfMonth(), $target->copy()->endOfMonth()])
-                ->sum('amount'),
+            'open_count' => (int) ($row?->open_count ?? 0),
+            'today_count' => (int) ($row?->today_count ?? 0),
+            'week_amount' => (int) ($row?->week_amount ?? 0),
+            'month_amount' => (int) ($row?->month_amount ?? 0),
         ];
     }
 
@@ -265,17 +316,34 @@ class StudentLifeService
      */
     public function getGoalsSummary(): array
     {
-        $goals = Goal::query()->get();
-        $finance = $goals->where('category', Goal::CATEGORY_FINANCE);
-        $knowledge = $goals->where('category', Goal::CATEGORY_KNOWLEDGE);
+        $row = Goal::query()
+            ->selectRaw(
+                'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS active_count, '
+                .'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS completed_count, '
+                .'COALESCE(SUM(CASE WHEN category = ? THEN target_value ELSE 0 END), 0) AS finance_target, '
+                .'COALESCE(SUM(CASE WHEN category = ? THEN current_value ELSE 0 END), 0) AS finance_current, '
+                .'SUM(CASE WHEN category = ? AND status = ? THEN 1 ELSE 0 END) AS knowledge_active, '
+                .'SUM(CASE WHEN category = ? AND status = ? THEN 1 ELSE 0 END) AS knowledge_completed',
+                [
+                    Goal::STATUS_ACTIVE,
+                    Goal::STATUS_COMPLETED,
+                    Goal::CATEGORY_FINANCE,
+                    Goal::CATEGORY_FINANCE,
+                    Goal::CATEGORY_KNOWLEDGE,
+                    Goal::STATUS_ACTIVE,
+                    Goal::CATEGORY_KNOWLEDGE,
+                    Goal::STATUS_COMPLETED,
+                ]
+            )
+            ->first();
 
         return [
-            'active_count' => $goals->where('status', Goal::STATUS_ACTIVE)->count(),
-            'completed_count' => $goals->where('status', Goal::STATUS_COMPLETED)->count(),
-            'finance_target' => (int) $finance->sum('target_value'),
-            'finance_current' => (int) $finance->sum('current_value'),
-            'knowledge_active' => $knowledge->where('status', Goal::STATUS_ACTIVE)->count(),
-            'knowledge_completed' => $knowledge->where('status', Goal::STATUS_COMPLETED)->count(),
+            'active_count' => (int) ($row?->active_count ?? 0),
+            'completed_count' => (int) ($row?->completed_count ?? 0),
+            'finance_target' => (int) ($row?->finance_target ?? 0),
+            'finance_current' => (int) ($row?->finance_current ?? 0),
+            'knowledge_active' => (int) ($row?->knowledge_active ?? 0),
+            'knowledge_completed' => (int) ($row?->knowledge_completed ?? 0),
         ];
     }
 
@@ -418,23 +486,6 @@ class StudentLifeService
     }
 
     /**
-     * @param  Collection<int, LifestyleLog>  $logs
-     * @return array{workout_sessions: int, workout_minutes: int, gaming_sessions: int, gaming_minutes: int}
-     */
-    protected function aggregateLifestyleLogs(Collection $logs): array
-    {
-        $workouts = $logs->where('category', LifestyleLog::CATEGORY_WORKOUT);
-        $gaming = $logs->where('category', LifestyleLog::CATEGORY_GAMING);
-
-        return [
-            'workout_sessions' => $workouts->count(),
-            'workout_minutes' => (int) $workouts->sum('duration_minutes'),
-            'gaming_sessions' => $gaming->count(),
-            'gaming_minutes' => (int) $gaming->sum('duration_minutes'),
-        ];
-    }
-
-    /**
      * Build calm daily momentum, 14-day consistency heatmap, and focus cues for the Overview hero.
      *
      * @return array{
@@ -474,27 +525,25 @@ class StudentLifeService
         ];
         $quote = $quotes[$current->dayOfYear % count($quotes)];
 
-        $since = $current->copy()->subDays(13)->startOfDay();
+        $since = $current->copy()->subDays(13)->startOfDay()->format('Y-m-d H:i:s');
         $countsByDate = [];
 
-        $addTimestamp = function (?CarbonInterface $dt) use (&$countsByDate): void {
-            if ($dt === null) {
-                return;
-            }
-            $key = $dt->copy()->timezone('Asia/Jakarta')->format('Y-m-d');
-            $countsByDate[$key] = ($countsByDate[$key] ?? 0) + 1;
-        };
+        $queries = [
+            Task::query()->done()->where('updated_at', '>=', $since)->selectRaw('DATE(updated_at) as d, COUNT(*) as c')->groupBy('d')->get(),
+            Cashflow::query()->where('logged_at', '>=', $since)->selectRaw('DATE(logged_at) as d, COUNT(*) as c')->groupBy('d')->get(),
+            CourseAttendance::query()->where('attended_at', '>=', $since)->selectRaw('DATE(attended_at) as d, COUNT(*) as c')->groupBy('d')->get(),
+            LifestyleLog::query()->where('logged_at', '>=', $since)->selectRaw('DATE(logged_at) as d, COUNT(*) as c')->groupBy('d')->get(),
+            TradeLog::query()->where('traded_at', '>=', $since)->selectRaw('DATE(traded_at) as d, COUNT(*) as c')->groupBy('d')->get(),
+        ];
 
-        Task::query()->done()->where('updated_at', '>=', $since)->get(['updated_at'])
-            ->each(fn (Task $t) => $addTimestamp($t->updated_at));
-        Cashflow::query()->where('logged_at', '>=', $since)->get(['logged_at'])
-            ->each(fn (Cashflow $c) => $addTimestamp($c->logged_at));
-        CourseAttendance::query()->where('attended_at', '>=', $since)->get(['attended_at'])
-            ->each(fn (CourseAttendance $a) => $addTimestamp($a->attended_at));
-        LifestyleLog::query()->where('logged_at', '>=', $since)->get(['logged_at'])
-            ->each(fn (LifestyleLog $l) => $addTimestamp($l->logged_at));
-        TradeLog::query()->where('traded_at', '>=', $since)->get(['traded_at'])
-            ->each(fn (TradeLog $tr) => $addTimestamp($tr->traded_at));
+        foreach ($queries as $rows) {
+            foreach ($rows as $row) {
+                $key = (string) $row->d;
+                if ($key !== '') {
+                    $countsByDate[$key] = ($countsByDate[$key] ?? 0) + (int) $row->c;
+                }
+            }
+        }
 
         $todayKey = $current->format('Y-m-d');
         $activeTodayCount = $countsByDate[$todayKey] ?? 0;

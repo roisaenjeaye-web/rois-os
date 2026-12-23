@@ -35,17 +35,17 @@
         [
             'title' => 'Kuliah & Jadwal',
             'items' => [
-                ['key' => 'tasks', 'label' => 'Tugas', 'count' => $tasks->where('status', 'pending')->count(), 'alert' => $todayStats['urgent_tasks'] > 0],
-                ['key' => 'schedules', 'label' => 'Jadwal Kuliah', 'count' => $schedules->where('is_active', true)->count()],
-                ['key' => 'attendance', 'label' => 'Absensi 15', 'count' => count($attendanceSummaries)],
+                ['key' => 'tasks', 'label' => 'Tugas', 'count' => $todayStats['pending_tasks'], 'alert' => $todayStats['urgent_tasks'] > 0],
+                ['key' => 'schedules', 'label' => 'Jadwal Kuliah', 'count' => $todayStats['active_schedules']],
+                ['key' => 'attendance', 'label' => 'Absensi 15', 'count' => $attendanceCourseCount],
                 ['key' => 'calendar', 'label' => 'Kalender', 'count' => $todayStats['pending_tasks'] + $todayStats['classes_today'] + $todayStats['betta_due_today']],
             ],
         ],
         [
             'title' => 'Keuangan & Bisnis',
             'items' => [
-                ['key' => 'cashflows', 'label' => 'Cashflow', 'count' => $cashflows->count(), 'alert' => $dailyMetric['level'] === 'exceeded'],
-                ['key' => 'trades', 'label' => 'Trading', 'count' => $trades->count()],
+                ['key' => 'cashflows', 'label' => 'Cashflow', 'count' => $cashflowSummary['total_count'], 'alert' => $dailyMetric['level'] === 'exceeded'],
+                ['key' => 'trades', 'label' => 'Trading', 'count' => $tradeSummary['total_count']],
                 ['key' => 'kingdom', 'label' => 'Kingdom Jockey', 'count' => $kingdomSummary['open_count']],
             ],
         ],
@@ -55,7 +55,7 @@
                 ['key' => 'goals', 'label' => 'Goals & AI', 'count' => $goalsSummary['active_count']],
                 ['key' => 'betta', 'label' => 'Cupang', 'count' => $todayStats['betta_due_today'], 'alert' => $todayStats['betta_due_today'] > 0],
                 ['key' => 'lifestyle', 'label' => 'Workout & Game', 'count' => $lifestyleSummary['week']['workout_sessions'] + $lifestyleSummary['week']['gaming_sessions']],
-                ['key' => 'notes', 'label' => 'Catatan', 'count' => $notes->count()],
+                ['key' => 'notes', 'label' => 'Catatan', 'count' => $notesCount],
             ],
         ],
     ];
@@ -636,6 +636,16 @@
             if (timerId) clearTimeout(timerId);
             if (!cp || typeof cp.trigger_in_seconds !== 'number') return;
 
+            // Avoid idle polling when next checkpoint is > 1 hour out (handled by server cron).
+            if (cp.trigger_in_seconds > 3600) {
+                return;
+            }
+
+            // If browser tab is backgrounded and alert is > 2m away, defer until tab returns.
+            if (document.hidden && cp.trigger_in_seconds > 120) {
+                return;
+            }
+
             const waitSeconds = Math.min(300, Math.max(1, cp.trigger_in_seconds));
             timerId = setTimeout(runTick, waitSeconds * 1000);
         }
@@ -654,11 +664,18 @@
                 if (data.notified > 0 && Array.isArray(data.messages)) {
                     showLiveReminderToast(data.messages);
                 }
-                scheduleNext(data.next_checkpoint || null);
+                nextCheckpoint = data.next_checkpoint || null;
+                scheduleNext(nextCheckpoint);
             } catch (e) {
                 console.debug('Reminder watcher tick error:', e);
             }
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && nextCheckpoint) {
+                scheduleNext(nextCheckpoint);
+            }
+        });
 
         if (nextCheckpoint) {
             scheduleNext(nextCheckpoint);

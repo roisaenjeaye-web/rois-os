@@ -80,15 +80,18 @@ class CronController extends Controller
         $now = now('Asia/Jakarta');
         $briefing = $this->messages->buildMorningBriefing($syncSummary, $now, $gcrSummary);
 
-        if (! empty($briefing['upcoming_task_ids'])) {
-            $tasks = Task::query()->whereIn('id', $briefing['upcoming_task_ids'])->get();
-            foreach ($tasks as $task) {
-                $hoursLeft = $now->diffInHours($task->deadline, false);
-                $targetLevel = $hoursLeft <= 24 ? 2 : 1;
-                if ($task->reminded_level < $targetLevel) {
-                    $task->update(['reminded_level' => $targetLevel]);
-                }
-            }
+        if (! empty($briefing['level_2_ids'])) {
+            Task::query()
+                ->whereIn('id', $briefing['level_2_ids'])
+                ->where('reminded_level', '<', 2)
+                ->update(['reminded_level' => 2]);
+        }
+
+        if (! empty($briefing['level_1_ids'])) {
+            Task::query()
+                ->whereIn('id', $briefing['level_1_ids'])
+                ->where('reminded_level', '<', 1)
+                ->update(['reminded_level' => 1]);
         }
 
         $level = config('services.fonnte.morning_briefing') ? 'urgent' : 'normal';

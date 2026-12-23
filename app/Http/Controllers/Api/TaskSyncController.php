@@ -47,28 +47,41 @@ class TaskSyncController extends Controller
         }
 
         $validatedTasks = $validator->validated()['tasks'];
+        $uids = array_values(array_unique(array_map(
+            static fn (array $item): string => trim((string) $item['external_uid']),
+            $validatedTasks
+        )));
+
+        $existingByUid = $uids !== []
+            ? Task::query()->whereIn('external_uid', $uids)->get()->keyBy('external_uid')
+            : collect();
+
         $created = 0;
         $updated = 0;
 
         foreach ($validatedTasks as $item) {
             $uid = trim((string) $item['external_uid']);
-            $existing = Task::query()->where('external_uid', $uid)->first();
+            /** @var ?Task $existing */
+            $existing = $existingByUid->get($uid);
 
-            $task = Task::updateOrCreate(
-                ['external_uid' => $uid],
-                [
-                    'title' => mb_substr(trim((string) $item['title']), 0, 255),
-                    'source' => Task::SOURCE_KULIAH,
-                    'deadline' => Carbon::parse((string) $item['deadline'], 'Asia/Jakarta'),
-                    'link' => ! empty($item['link']) ? mb_substr(trim((string) $item['link']), 0, 1000) : $existing?->link,
-                    'status' => $existing?->status ?? Task::STATUS_PENDING,
-                ]
-            );
+            $attributes = [
+                'title' => mb_substr(trim((string) $item['title']), 0, 255),
+                'source' => Task::SOURCE_KULIAH,
+                'deadline' => Carbon::parse((string) $item['deadline'], 'Asia/Jakarta'),
+                'link' => ! empty($item['link']) ? mb_substr(trim((string) $item['link']), 0, 1000) : $existing?->link,
+                'status' => $existing?->status ?? Task::STATUS_PENDING,
+            ];
 
-            if ($task->wasRecentlyCreated) {
-                $created++;
-            } else {
+            if ($existing !== null) {
+                $existing->fill($attributes);
+                if ($existing->isDirty()) {
+                    $existing->save();
+                }
                 $updated++;
+            } else {
+                $createdTask = Task::query()->create(['external_uid' => $uid, ...$attributes]);
+                $existingByUid->put($uid, $createdTask);
+                $created++;
             }
         }
 

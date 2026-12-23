@@ -7,6 +7,7 @@ use App\Models\Cashflow;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class BudgetService
 {
@@ -28,16 +29,58 @@ class BudgetService
         $target = ($now ?? now('Asia/Jakarta'))->copy()->timezone('Asia/Jakarta');
         $settings = $this->settings();
 
-        $dailySpent = $this->sumExpensesBetween($target->copy()->startOfDay(), $target->copy()->endOfDay());
-        $weeklySpent = $this->sumExpensesBetween($target->copy()->startOfWeek(), $target->copy()->endOfWeek());
-        $monthlySpent = $this->sumExpensesBetween($target->copy()->startOfMonth(), $target->copy()->endOfMonth());
+        $cacheBucket = Cache::store('array')->get('rois_budget_usage_cache', []);
+        $cacheKey = $target->format('Y-m-d-H-i').'|'.$settings->id.'|'.$settings->daily_limit.'|'.$settings->weekly_limit.'|'.$settings->monthly_limit.'|'.$settings->big_expense_threshold;
 
-        return [
+        if (is_array($cacheBucket) && isset($cacheBucket['key']) && $cacheBucket['key'] === $cacheKey) {
+            return $cacheBucket['value'];
+        }
+
+        $dayStart = $target->copy()->startOfDay()->format('Y-m-d H:i:s');
+        $dayEnd = $target->copy()->endOfDay()->format('Y-m-d H:i:s');
+        $weekStartObj = $target->copy()->startOfWeek();
+        $weekEndObj = $target->copy()->endOfWeek();
+        $monthStartObj = $target->copy()->startOfMonth();
+        $monthEndObj = $target->copy()->endOfMonth();
+
+        $minBound = $weekStartObj->lt($monthStartObj) ? $weekStartObj : $monthStartObj;
+        $maxBound = $weekEndObj->gt($monthEndObj) ? $weekEndObj : $monthEndObj;
+
+        $row = Cashflow::query()
+            ->where('type', Cashflow::TYPE_EXPENSE)
+            ->whereBetween('logged_at', [$minBound->format('Y-m-d H:i:s'), $maxBound->format('Y-m-d H:i:s')])
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN logged_at BETWEEN ? AND ? THEN amount ELSE 0 END), 0) AS daily_spent, '
+                .'COALESCE(SUM(CASE WHEN logged_at BETWEEN ? AND ? THEN amount ELSE 0 END), 0) AS weekly_spent, '
+                .'COALESCE(SUM(CASE WHEN logged_at BETWEEN ? AND ? THEN amount ELSE 0 END), 0) AS monthly_spent',
+                [
+                    $dayStart,
+                    $dayEnd,
+                    $weekStartObj->format('Y-m-d H:i:s'),
+                    $weekEndObj->format('Y-m-d H:i:s'),
+                    $monthStartObj->format('Y-m-d H:i:s'),
+                    $monthEndObj->format('Y-m-d H:i:s'),
+                ]
+            )
+            ->first();
+
+        $dailySpent = (int) ($row?->daily_spent ?? 0);
+        $weeklySpent = (int) ($row?->weekly_spent ?? 0);
+        $monthlySpent = (int) ($row?->monthly_spent ?? 0);
+
+        $summary = [
             'settings' => $settings,
             'daily' => $this->buildPeriodMetric($dailySpent, $settings->daily_limit, 'Harian'),
             'weekly' => $this->buildPeriodMetric($weeklySpent, $settings->weekly_limit, 'Mingguan'),
             'monthly' => $this->buildPeriodMetric($monthlySpent, $settings->monthly_limit, 'Bulanan'),
         ];
+
+        Cache::store('array')->put('rois_budget_usage_cache', [
+            'key' => $cacheKey,
+            'value' => $summary,
+        ], 60);
+
+        return $summary;
     }
 
     /**
