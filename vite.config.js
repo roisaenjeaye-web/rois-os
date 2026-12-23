@@ -1,7 +1,33 @@
+import fs from 'node:fs';
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
+
+function mirrorPublicAssetsToDist() {
+    let isBuild = false;
+
+    return {
+        name: 'mirror-public-assets-to-dist',
+        configResolved(config) {
+            isBuild = config.command === 'build';
+        },
+        closeBundle() {
+            if (!isBuild) {
+                return;
+            }
+
+            fs.rmSync('dist', { recursive: true, force: true });
+            fs.mkdirSync('dist', { recursive: true });
+            for (const entry of ['build', 'favicon.ico', 'robots.txt']) {
+                const src = `public/${entry}`;
+                if (fs.existsSync(src)) {
+                    fs.cpSync(src, `dist/${entry}`, { recursive: true });
+                }
+            }
+        },
+    };
+}
 
 export default defineConfig({
     plugins: [
@@ -15,10 +41,11 @@ export default defineConfig({
             ],
         }),
         tailwindcss(),
+        mirrorPublicAssetsToDist(),
     ],
     server: {
         watch: {
-            ignored: ['**/storage/framework/views/**'],
+            ignored: ['**/storage/framework/views/**', '**/dist/**'],
         },
     },
 });
