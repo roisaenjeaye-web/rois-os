@@ -616,6 +616,20 @@
     </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-nova-sky/25 selection:text-nova-text">
+    @php
+        $ephemeralDatabase = config('database.default') === 'sqlite'
+            && str_starts_with((string) config('database.connections.sqlite.database'), '/tmp/');
+    @endphp
+    @if ($ephemeralDatabase)
+        <div class="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-3 sm:px-6 lg:px-8">
+            <div class="rounded-xl border border-nova-amber/50 bg-nova-amber/10 px-4 py-3 text-xs leading-relaxed text-nova-amber">
+                <strong>Mode database sementara aktif.</strong>
+                Kredensial MySQL/TiDB belum terpasang, jadi data disimpan di SQLite <code>/tmp</code> dan akan hilang saat instance Vercel dingin.
+                Set <code>DB_CONNECTION=mysql</code>, <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_DATABASE</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code> di Vercel lalu jalankan <code>php artisan migrate --force</code>.
+            </div>
+        </div>
+    @endif
+
     <div class="nova-grid-bg" aria-hidden="true"></div>
     <div class="nova-glow" aria-hidden="true"></div>
 
