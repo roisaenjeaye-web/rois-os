@@ -30,6 +30,14 @@ Runtime: `api/index.php` (vercel-php). Env minimum yang harus diset di Project S
 
 Setelah env terisi, jalankan sekali dari lokal dengan env TiDB: `php artisan migrate --force`.
 
+Helper (Windows/PowerShell) — override env hanya di sesi itu, password dibaca dari `.env`:
+
+```powershell
+.\scripts\migrate-tidb.ps1 -Username '<prefix>.root'
+```
+
+`-Database` (default `rois_os`), `-DbHost`, `-Port`, `-SslCa`, `-DryRun` bisa disesuaikan.
+
 ### Perilaku saat env DB belum lengkap
 
 - `api/index.php` mendeteksi `VERCEL`, lalu: bila `DB_CONNECTION` kosong tetapi `DB_HOST` + `DB_USERNAME` + `DB_DATABASE` ada → dipaksa `mysql`; bila tidak ada driver server → fallback ke SQLite sementara `/tmp/database/rois-os.sqlite` + auto-migrate (data hilang saat cold start).
