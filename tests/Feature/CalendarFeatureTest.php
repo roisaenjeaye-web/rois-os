@@ -18,7 +18,7 @@ class CalendarFeatureTest extends TestCase
         parent::setUp();
 
         config([
-            'services.rois.owner_email' => 'owner@rois-os.local',
+            'services.rois.owner_username' => 'rois',
             'services.rois.owner_password' => 'secret-pass-123',
             'services.rois.cron_secret' => 'calendar-feed-secret',
         ]);
@@ -32,7 +32,7 @@ class CalendarFeatureTest extends TestCase
 
     public function test_calendar_tab_renders_fullcalendar_cdn_and_ics_feed_box(): void
     {
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         $response = $this->withSession($session)->get('/dashboard?tab=calendar');
 
@@ -44,7 +44,7 @@ class CalendarFeatureTest extends TestCase
 
     public function test_calendar_events_endpoint_combines_tasks_classes_and_betta_with_expected_colors(): void
     {
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
         $now = now('Asia/Jakarta');
 
         $pendingTask = Task::factory()->create([
@@ -122,7 +122,7 @@ class CalendarFeatureTest extends TestCase
 
     public function test_marking_task_and_betta_done_from_calendar_redirects_back_to_calendar_tab(): void
     {
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         $task = Task::factory()->create(['status' => Task::STATUS_PENDING]);
         $betta = BettaSchedule::factory()->create(['last_done_at' => null]);
@@ -197,7 +197,7 @@ class CalendarFeatureTest extends TestCase
     {
         $this->getJson('/dashboard/calendar-share')->assertStatus(401);
 
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         ClassSchedule::factory()->create([
             'day_of_week' => 'monday',

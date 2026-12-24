@@ -23,7 +23,7 @@ class CountdownReminderTest extends TestCase
             'services.telegram.bot_token' => 'test-bot-token',
             'services.telegram.owner_chat_id' => '999888777',
             'services.rois.cron_secret' => 'super-secret-cron-token',
-            'services.rois.owner_email' => 'owner@rois-os.local',
+            'services.rois.owner_username' => 'rois',
             'services.rois.owner_password' => 'secret-pass-123',
             'services.fonnte.token' => 'fonnte-secret-token',
             'services.fonnte.owner_number' => '081234567890',
@@ -165,7 +165,7 @@ class CountdownReminderTest extends TestCase
             'status' => Task::STATUS_PENDING,
         ]);
 
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         $this->withSession($session)
             ->postJson('/dashboard/reminders/tick')

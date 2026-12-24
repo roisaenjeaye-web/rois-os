@@ -55,7 +55,7 @@ return [
     'rois' => [
         'cron_secret' => env('CRON_SECRET'),
         'campus_ics_url' => env('CAMPUS_ICS_URL'),
-        'owner_email' => env('OWNER_EMAIL', 'owner@rois-os.local'),
+        'owner_username' => env('OWNER_USERNAME', 'rois'),
         'owner_password' => env('OWNER_PASSWORD', ''),
     ],
 

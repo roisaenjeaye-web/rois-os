@@ -66,17 +66,18 @@
                 @csrf
 
                 <div>
-                    <label for="email" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-nova-text2">
-                        Email Owner
+                    <label for="username" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-nova-text2">
+                        Username Owner
                     </label>
                     <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value="{{ old('email') }}"
+                        id="username"
+                        name="username"
+                        type="text"
+                        autocomplete="username"
+                        value="{{ old('username') }}"
                         required
                         autofocus
-                        placeholder="owner@rois-os.local"
+                        placeholder="rois"
                         class="nv-input w-full px-4 py-3 text-sm"
                     >
                 </div>

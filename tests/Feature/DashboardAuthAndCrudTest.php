@@ -24,7 +24,7 @@ class DashboardAuthAndCrudTest extends TestCase
         parent::setUp();
 
         config([
-            'services.rois.owner_email' => 'owner@rois-os.local',
+            'services.rois.owner_username' => 'rois',
             'services.rois.owner_password' => 'secret-pass-123',
         ]);
     }
@@ -38,12 +38,12 @@ class DashboardAuthAndCrudTest extends TestCase
     public function test_owner_login_and_logout_flow(): void
     {
         $this->post('/login', [
-            'email' => 'owner@rois-os.local',
+            'username' => 'rois',
             'password' => 'wrong-password',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrors('username');
 
         $this->post('/login', [
-            'email' => 'owner@rois-os.local',
+            'username' => 'ROIS',
             'password' => 'secret-pass-123',
         ])->assertRedirect('/dashboard');
 
@@ -55,7 +55,7 @@ class DashboardAuthAndCrudTest extends TestCase
 
     public function test_owner_can_crud_all_six_dashboard_modules(): void
     {
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         // Tasks
         $this->withSession($session)->post('/dashboard/tasks', [
@@ -135,7 +135,7 @@ class DashboardAuthAndCrudTest extends TestCase
 
     public function test_dashboard_separates_clean_view_from_input_center_and_renders_animated_sidebar(): void
     {
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         // Default overview displays view-only cards + smooth collapsible sidebar
         $this->withSession($session)
@@ -183,7 +183,7 @@ class DashboardAuthAndCrudTest extends TestCase
 
     public function test_login_and_dashboard_render_calm_light_and_dark_theme_system(): void
     {
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         $this->get('/login')
             ->assertOk()
@@ -204,7 +204,7 @@ class DashboardAuthAndCrudTest extends TestCase
         $now = Carbon::create(2026, 12, 23, 9, 30, 0, 'Asia/Jakarta');
         $this->travelTo($now);
 
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         Cashflow::factory()->create([
             'type' => Cashflow::TYPE_EXPENSE,
@@ -316,7 +316,7 @@ class DashboardAuthAndCrudTest extends TestCase
 
     public function test_dashboard_tab_lazy_loading_skips_off_tab_payloads_and_keeps_sidebar_counts(): void
     {
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         Note::query()->create(['title' => 'Note 1', 'content' => 'Isi 1']);
         Note::query()->create(['title' => 'Note 2', 'content' => 'Isi 2']);

@@ -22,7 +22,7 @@ class GoalsAndDeepSeekCoachTest extends TestCase
         config([
             'services.telegram.bot_token' => 'test-bot-token',
             'services.telegram.owner_chat_id' => '999888777',
-            'services.rois.owner_email' => 'owner@rois-os.local',
+            'services.rois.owner_username' => 'rois',
             'services.rois.owner_password' => 'secret-pass-123',
             'services.deepseek.api_key' => 'sk-direct-deepseek-key',
             'services.deepseek.base_url' => 'https://api.deepseek.com/v1',
@@ -178,7 +178,7 @@ class GoalsAndDeepSeekCoachTest extends TestCase
             && str_contains((string) ($request['text'] ?? ''), 'DeepSeek AI Coach')
             && str_contains((string) ($request['text'] ?? ''), '40%'));
 
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         $this->withSession($session)
             ->post('/dashboard/ai-coach', ['question' => 'Saran fokus minggu ini?'])
@@ -188,7 +188,7 @@ class GoalsAndDeepSeekCoachTest extends TestCase
 
     public function test_dashboard_goals_tab_and_crud_operations(): void
     {
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         $this->withSession($session)->post('/dashboard/goals', [
             'category' => Goal::CATEGORY_FINANCE,

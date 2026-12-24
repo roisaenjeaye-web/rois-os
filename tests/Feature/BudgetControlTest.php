@@ -24,7 +24,7 @@ class BudgetControlTest extends TestCase
             'services.telegram.owner_chat_id' => '999888777',
             'services.openrouter.api_key' => 'test-openrouter-key',
             'services.rois.cron_secret' => 'super-secret-cron-token',
-            'services.rois.owner_email' => 'owner@rois-os.local',
+            'services.rois.owner_username' => 'rois',
             'services.rois.owner_password' => 'secret-pass-123',
         ]);
     }
@@ -193,7 +193,7 @@ class BudgetControlTest extends TestCase
 
     public function test_dashboard_cashflow_tab_renders_progress_bars_and_updates_budget_settings(): void
     {
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         BudgetSetting::factory()->create([
             'daily_limit' => 50000,
@@ -237,7 +237,7 @@ class BudgetControlTest extends TestCase
         $now = Carbon::create(2026, 12, 20, 14, 0, 0, 'Asia/Jakarta');
         $this->travelTo($now);
 
-        $session = ['rois_owner_authenticated' => true, 'rois_owner_email' => 'owner@rois-os.local'];
+        $session = ['rois_owner_authenticated' => true, 'rois_owner_username' => 'rois'];
 
         Cashflow::factory()->create([
             'type' => Cashflow::TYPE_INCOME,

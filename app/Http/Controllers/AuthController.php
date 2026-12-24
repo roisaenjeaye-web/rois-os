@@ -20,27 +20,27 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'username' => ['required', 'string', 'max:64'],
             'password' => ['required', 'string'],
         ]);
 
-        $ownerEmail = mb_strtolower(trim((string) config('services.rois.owner_email')));
+        $ownerUsername = mb_strtolower(trim((string) config('services.rois.owner_username')));
         $ownerPassword = (string) config('services.rois.owner_password');
 
         if (
-            $ownerEmail === ''
+            $ownerUsername === ''
             || $ownerPassword === ''
-            || ! hash_equals($ownerEmail, mb_strtolower(trim($credentials['email'])))
+            || ! hash_equals($ownerUsername, mb_strtolower(trim($credentials['username'])))
             || ! hash_equals($ownerPassword, $credentials['password'])
         ) {
             return back()
-                ->withInput($request->only('email'))
-                ->withErrors(['email' => 'Email atau password owner tidak sesuai.']);
+                ->withInput($request->only('username'))
+                ->withErrors(['username' => 'Username atau password owner tidak sesuai.']);
         }
 
         $request->session()->regenerate();
         $request->session()->put('rois_owner_authenticated', true);
-        $request->session()->put('rois_owner_email', $ownerEmail);
+        $request->session()->put('rois_owner_username', $ownerUsername);
 
         return redirect()->route('dashboard');
     }
