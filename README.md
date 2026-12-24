@@ -1,3 +1,50 @@
+# rois-os — Personal Automation Hub
+
+Laravel 13 + Tailwind 4 personal automation hub: dashboard web (13 tab), Telegram bot webhook, cron briefing/pengingat (H-30 s/d D-30), absensi kuliah, keuangan, trading, goals, dan AI Coach DeepSeek.
+
+## Menjalankan lokal
+
+```bash
+composer install && npm install
+cp .env.example .env && php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
+
+## Deploy Vercel
+
+Runtime: `api/index.php` (vercel-php). Env minimum yang harus diset di Project Settings → Environment Variables:
+
+| Key | Nilai |
+| --- | --- |
+| `APP_KEY` | hasil `php artisan key:generate --show` |
+| `APP_URL` | `https://rois-os.vercel.app` |
+| `DB_CONNECTION` | `mysql` |
+| `DB_HOST` / `DB_PORT` | host TiDB Serverless / `4000` |
+| `DB_DATABASE` / `DB_USERNAME` / `DB_PASSWORD` | kredensial TiDB |
+| `MYSQL_ATTR_SSL_CA` | path CA bundle di runtime Vercel |
+| `OWNER_USERNAME` / `OWNER_PASSWORD` | login dashboard |
+| `CRON_SECRET` | secret untuk `/api/cron/run` |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_OWNER_CHAT_ID` | bot & chat owner |
+| `DEEPSEEK_API_KEY` atau `OPENROUTER_API_KEY` | AI Coach |
+
+Setelah env terisi, jalankan sekali dari lokal dengan env TiDB: `php artisan migrate --force`.
+
+### Perilaku saat env DB belum lengkap
+
+- `api/index.php` mendeteksi `VERCEL`, lalu: bila `DB_CONNECTION` kosong tetapi `DB_HOST` + `DB_USERNAME` + `DB_DATABASE` ada → dipaksa `mysql`; bila tidak ada driver server → fallback ke SQLite sementara `/tmp/database/rois-os.sqlite` + auto-migrate (data hilang saat cold start).
+- Dashboard menampilkan banner peringatan, dan `GET /api/health` melaporkan `database.ephemeral = true` beserta daftar env yang belum diset.
+- `npm run build` (Vercel build step) menjalankan `vercel-env-check.mjs` yang menulis WARNING di log build untuk env yang belum lengkap. Set `ROIS_STRICT_DB_CHECK=1` bila ingin build gagal saat database tidak persisten.
+
+## Monitoring & cron
+
+- `GET /api/health` — status DB (driver, ephemeral, koneksi), jumlah migrasi, dan checklist konfigurasi. Tidak membocorkan secret. Status `503` bila database tidak bisa dihubungi.
+- `GET /api/cron/run?token=CRON_SECRET&mode=morning|absen|noon|urgent|tick|weekly|monthly` — dipicu `.github/workflows/rois-os-cron.yml`.
+- `POST /api/telegram/webhook` — webhook bot Telegram (set via `setWebhook` ke `APP_URL/api/telegram/webhook`).
+
+---
+
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

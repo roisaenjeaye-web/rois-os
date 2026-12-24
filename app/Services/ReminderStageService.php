@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Task;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
 
 class ReminderStageService
 {
@@ -111,17 +112,41 @@ class ReminderStageService
             $telegramSent = $telegramSent || (bool) ($result['telegram']['ok'] ?? false);
             $whatsappSent = $whatsappSent || (bool) ($result['whatsapp']['status'] ?? false);
 
+            // Satu UPDATE per stage (bukan per task) agar jumlah query tetap kecil
+            // walau banyak deadline jatuh pada stage yang sama.
+            /** @var array<string, list<int>> $idsByStage */
+            $idsByStage = [];
+            foreach ($bucket['items'] as $item) {
+                $idsByStage[$item['stage']][] = (int) $item['task']->id;
+            }
+
+            $timestamp = $current->toDateTimeString();
+
+            foreach ($idsByStage as $stageKey => $ids) {
+                $legacyLevel = (int) self::STAGES[$stageKey]['legacy_level'];
+
+                Task::query()->whereIn('id', $ids)->update([
+                    'reminded_stage' => $stageKey,
+                    'reminded_level' => DB::raw(sprintf(
+                        'CASE WHEN reminded_level >= %1$d THEN reminded_level ELSE %1$d END',
+                        $legacyLevel
+                    )),
+                    'last_reminded_at' => $timestamp,
+                ]);
+            }
+
             foreach ($bucket['items'] as $item) {
                 /** @var Task $task */
                 $task = $item['task'];
                 $stageKey = $item['stage'];
                 $meta = $item['meta'];
 
-                $task->update([
+                // Sinkronkan model di memori tanpa query tambahan.
+                $task->forceFill([
                     'reminded_stage' => $stageKey,
                     'reminded_level' => max((int) $task->reminded_level, $meta['legacy_level']),
                     'last_reminded_at' => $current,
-                ]);
+                ])->syncOriginal();
 
                 $firedStages[] = $stageKey;
                 $summaryMessages[] = strtoupper($stageKey).': '.$task->title;

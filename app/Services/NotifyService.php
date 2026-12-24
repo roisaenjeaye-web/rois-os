@@ -38,9 +38,21 @@ class NotifyService
         }
 
         $ownerChatId = trim((string) config('services.telegram.owner_chat_id'));
-        $telegramResult = $ownerChatId !== ''
-            ? $this->telegram->sendMessage($ownerChatId, $message, $telegramReplyMarkup)
-            : ['ok' => false, 'description' => 'Telegram owner chat ID is not configured.'];
+        $telegramResult = ['ok' => false, 'description' => 'Telegram owner chat ID is not configured.'];
+
+        if ($ownerChatId !== '') {
+            try {
+                $telegramResult = $this->telegram->sendMessage($ownerChatId, $message, $telegramReplyMarkup);
+            } catch (Throwable $exception) {
+                Log::warning('NotifyService: Telegram dispatch failed.', [
+                    'message' => $exception->getMessage(),
+                ]);
+                $telegramResult = [
+                    'ok' => false,
+                    'description' => $exception->getMessage(),
+                ];
+            }
+        }
 
         return [
             'telegram' => $telegramResult,

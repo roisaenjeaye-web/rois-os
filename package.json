@@ -3,6 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "prebuild": "node vercel-env-check.mjs",
         "build": "vite build",
         "vercel-build": "npm run build",
         "dev": "vite"

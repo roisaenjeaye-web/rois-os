@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CalendarFeedController;
 use App\Http\Controllers\Api\CronController;
+use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\KingdomJockeyWebhookController;
 use App\Http\Controllers\Api\TaskSyncController;
 use App\Http\Controllers\Api\TelegramWebhookController;
@@ -12,6 +13,9 @@ Route::post('/telegram/webhook', [TelegramWebhookController::class, 'handle'])
 
 Route::get('/cron/run', [CronController::class, 'run'])
     ->name('api.cron.run');
+
+Route::get('/health', HealthController::class)
+    ->name('api.health');
 
 Route::get('/calendar.ics', CalendarFeedController::class)
     ->name('api.calendar.ics');
