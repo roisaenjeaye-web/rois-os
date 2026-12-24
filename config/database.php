@@ -3,6 +3,38 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+$mysqlSslOptions = (static function (): array {
+    if (! extension_loaded('pdo_mysql')) {
+        return [];
+    }
+
+    $configuredCa = trim((string) env('MYSQL_ATTR_SSL_CA', ''));
+    $dbHost = trim((string) env('DB_HOST', ''));
+    $isRemoteMysql = $dbHost !== '' && ! in_array($dbHost, ['127.0.0.1', 'localhost'], true);
+
+    if ($configuredCa === '' && ! $isRemoteMysql) {
+        return [];
+    }
+
+    $candidates = array_filter([
+        $configuredCa,
+        '/etc/pki/tls/certs/ca-bundle.crt',
+        '/etc/ssl/certs/ca-certificates.crt',
+        '/etc/ssl/certs/ca-bundle.crt',
+        '/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem',
+        ini_get('curl.cainfo') ?: null,
+        ini_get('openssl.cafile') ?: null,
+    ]);
+
+    foreach ($candidates as $path) {
+        if (is_string($path) && $path !== '' && is_file($path)) {
+            return [Mysql::ATTR_SSL_CA => $path];
+        }
+    }
+
+    return $configuredCa !== '' ? [Mysql::ATTR_SSL_CA => $configuredCa] : [];
+})();
+
 return [
 
     /*
@@ -59,9 +91,7 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ], static fn (mixed $value): bool => $value !== null && $value !== '') : [],
+            'options' => $mysqlSslOptions,
         ],
 
         'mariadb' => [
@@ -79,9 +109,7 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ], static fn (mixed $value): bool => $value !== null && $value !== '') : [],
+            'options' => $mysqlSslOptions,
         ],
 
         'pgsql' => [
