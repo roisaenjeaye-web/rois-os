@@ -12,6 +12,8 @@ use App\Models\Task;
 use App\Models\TradeLog;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Http;
+use Throwable;
 use Illuminate\Support\Collection;
 
 class StudentLifeService
@@ -427,6 +429,7 @@ class StudentLifeService
                 fn (array $c): bool => $c['is_warning']
             )),
             'lifestyle_week' => $lifestyle['week'],
+            'rok_db_live' => $this->fetchRokDbLiveSnapshot(),
             'kingdom_jockey' => $kingdom,
             'trading_week' => [
                 'total' => $tradesWeek->count(),
@@ -634,4 +637,34 @@ class StudentLifeService
             'heatmap_14d' => $heatmap,
         ];
     }
+
+    /**
+     * Tarik snapshot live antrean & stok dari rok-db (web1) secara ringan.
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function fetchRokDbLiveSnapshot(): ?array
+    {
+        $url = trim((string) config('services.rok_db.summary_url'));
+        $secret = trim((string) config('services.rok_db.secret'));
+        if ($url === '' || $secret === '') {
+            return null;
+        }
+
+        try {
+            $resp = Http::withHeaders(['X-Bot-Secret' => $secret])
+                ->connectTimeout(1)
+                ->timeout(5)
+                ->get($url);
+
+            if ($resp->successful()) {
+                $data = $resp->json();
+                return is_array($data) && ! empty($data['ok']) ? $data : null;
+            }
+        } catch (Throwable) {
+        }
+
+        return null;
+    }
+
 }

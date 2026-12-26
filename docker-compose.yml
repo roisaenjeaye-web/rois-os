@@ -1,0 +1,12 @@
+services:
+  app:
+    image: vps-php83-fpm:latest
+    container_name: web2-rois-os
+    restart: always
+    working_dir: /var/www/web2
+    ports:
+      - "127.0.0.1:9002:9000"
+    volumes:
+      - /var/www/web2:/var/www/web2
+    mem_limit: 256m
+    memswap_limit: 512m

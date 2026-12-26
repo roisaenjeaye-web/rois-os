@@ -77,4 +77,10 @@ return [
         'webhook_secret' => env('KINGDOM_JOCKEY_WEBHOOK_SECRET'),
     ],
 
+
+    'rok_db' => [
+        'summary_url' => env('ROK_DB_SUMMARY_URL', ''),
+        'secret' => env('ROK_DB_SECRET', ''),
+    ],
+
 ];

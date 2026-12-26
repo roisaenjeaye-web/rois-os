@@ -92,7 +92,7 @@ PROMPT;
         $rawContent = $this->requestChatCompletion([
             ['role' => 'system', 'content' => $systemPrompt],
             ['role' => 'user', 'content' => trim($text)],
-        ], jsonMode: true, maxTokens: 350, temperature: 0.1, timeoutSeconds: 5);
+        ], jsonMode: true, maxTokens: 900, temperature: 0.1, timeoutSeconds: 12);
 
         $decoded = $this->decodeJsonContent($rawContent);
 
@@ -123,7 +123,7 @@ PROMPT;
         $reply = $this->requestChatCompletion([
             ['role' => 'system', 'content' => $systemPrompt],
             ['role' => 'user', 'content' => trim($question)],
-        ], jsonMode: false, maxTokens: 450, temperature: 0.4, timeoutSeconds: 6);
+        ], jsonMode: false, maxTokens: 900, temperature: 0.4, timeoutSeconds: 12);
 
         return trim($reply);
     }
@@ -142,12 +142,13 @@ PROMPT;
 
         $body = [
             'model' => $provider['model'],
+            'stream' => false,
             'temperature' => $temperature,
             'max_tokens' => $maxTokens,
             'messages' => $messages,
         ];
 
-        if ($jsonMode) {
+        if ($jsonMode && ! str_contains($provider['base_url'], '9router')) {
             $body['response_format'] = ['type' => 'json_object'];
         }
 

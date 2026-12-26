@@ -1,0 +1,21 @@
+name: Manual Production Deployment Approval
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Alasan deployment / release'
+        required: true
+        default: 'Production update'
+
+jobs:
+  approve-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://rois-os.vercel.app
+    steps:
+      name: Check deployment trigger
+      run: |
+        echo "Deployment approved for production!"
+        echo "Reason: ${{ github.event.inputs.reason }}"
