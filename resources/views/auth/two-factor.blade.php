@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Verifikasi 2FA — ROIS-OS</title>
-    <link rel="stylesheet" href="/shared/rois-tokens.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261228v2">
     <style>
         body { background: var(--rois-bg); color: var(--rois-text); font-family: var(--rois-font-sans); min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; padding: 16px; }
         .card { background: var(--rois-surface-1); border: 1px solid var(--rois-border-strong); border-radius: 14px; padding: 28px; width: 100%; max-width: 380px; }
@@ -12,6 +13,7 @@
         button { width: 100%; margin-top: 14px; padding: 11px; background: var(--rois-accent); color: #fff; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; }
         .err { color: var(--rois-danger-text); background: var(--rois-danger-bg); border: 1px solid var(--rois-danger-border); padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
     </style>
+<script>(function(){try{var t=localStorage.getItem('rois_theme');t=(t==='light'||t==='dark')?t:'dark';document.documentElement.classList.toggle('dark',t==='dark');document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 </head>
 <body>
 <div class="card">

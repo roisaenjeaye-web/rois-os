@@ -200,7 +200,7 @@
     }
     #rois-calendar .fc-toolbar { flex-wrap: wrap; gap: 0.5rem; }
     #rois-calendar .fc-toolbar-title {
-        font-family: 'Outfit', sans-serif;
+        font-family: var(--rois-font-sans);
         font-size: 1.05rem;
         font-weight: 700;
         color: var(--text);

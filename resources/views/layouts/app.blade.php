@@ -4,25 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta id="metaThemeColor" name="theme-color" content="#0E131B">
+    <meta id="metaThemeColor" name="theme-color" content="#09090b">
     <title>@yield('title', 'rois-os — Personal Automation Hub')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
     <script>
         (function () {
             try {
                 const savedTheme = localStorage.getItem('rois_theme');
-                const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-                const theme = savedTheme === 'light' || savedTheme === 'dark'
-                    ? savedTheme
-                    : (prefersLight ? 'light' : 'dark');
+                const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark';
                 document.documentElement.classList.toggle('dark', theme === 'dark');
                 document.documentElement.dataset.theme = theme;
 
                 const meta = document.getElementById('metaThemeColor');
                 if (meta) {
-                    meta.setAttribute('content', theme === 'dark' ? '#0E131B' : '#F5F7FA');
+                    meta.setAttribute('content', theme === 'dark' ? '#09090b' : '#f8fafc');
                 }
 
                 if (localStorage.getItem('rois_sidebar_collapsed') === '1') {
@@ -31,8 +27,8 @@
             } catch (e) {}
         })();
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261228">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261228v2">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -40,8 +36,9 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        display: ['Outfit', 'sans-serif'],
-                        sans: ['DM Sans', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
                         nova: {
@@ -71,31 +68,30 @@
     <style>
         /* Calm Paper Slate (Light Mode Default) */
         :root {
-            --nv-bg: 245 247 250;         /* #F5F7FA */
-            --nv-bg2: 255 255 255;        /* #FFFFFF */
-            --nv-bg3: 238 242 247;        /* #EEF2F7 */
-            --nv-bg4: 228 234 242;        /* #E4EAF2 */
-            --nv-sky: 46 116 181;         /* #2E74B5 */
-            --nv-sky2: 30 91 148;         /* #1E5B94 */
-            --nv-sky3: 35 90 144;         /* #235A90 */
-            --nv-sky4: 232 241 250;       /* #E8F1FA */
-            --nv-text: 22 32 47;          /* #16202F */
-            --nv-text2: 78 95 117;        /* #4E5F75 */
-            --nv-text3: 82 98 122;        /* #52627A WCAG AA >= 5.5:1 */
-            --nv-border: 221 228 238;     /* #DDE4EE */
-            --nv-border2: 197 208 223;    /* #C5D0DF */
-            --nv-green: 14 110 71;        /* #0E6E47 WCAG AA >= 5.1:1 */
-            --nv-red: 185 28 28;          /* #B91C1C WCAG AA */
-            --nv-amber: 146 86 8;        /* #925608 WCAG AA >= 5.6:1 */
-            --nv-on-accent: 255 255 255;  /* #FFFFFF */
+            --nv-bg: 248 250 252;
+            --nv-bg2: 255 255 255;
+            --nv-bg3: 244 244 245;
+            --nv-bg4: 228 228 231;
+            --nv-sky: 79 70 229;
+            --nv-sky2: 67 56 202;
+            --nv-sky3: 55 48 163;
+            --nv-sky4: 238 242 255;
+            --nv-text: 9 9 11;
+            --nv-text2: 82 82 91;
+            --nv-text3: 113 113 122;
+            --nv-border: 228 228 231;
+            --nv-border2: 212 212 216;
+            --nv-green: 5 150 105;
+            --nv-red: 220 38 38;
+            --nv-amber: 217 119 6;
+            --nv-on-accent: 255 255 255;
 
-            --nv-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.07);
-            --nv-hover-shadow: 0 6px 20px -8px rgba(46, 116, 181, 0.14);
-            --nv-nav-bg: rgba(255, 255, 255, 0.88);
-            --nv-sidebar-bg: rgba(255, 255, 255, 0.96);
+            --nv-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -14px rgba(15, 23, 42, 0.09);
+            --nv-hover-shadow: 0 8px 24px -10px rgba(79, 70, 229, 0.16);
+            --nv-nav-bg: rgba(255, 255, 255, 0.85);
+            --nv-sidebar-bg: rgba(255, 255, 255, 0.94);
             --nv-dock-bg: rgba(255, 255, 255, 0.92);
-            --nv-backdrop-bg: rgba(22, 32, 47, 0.35);
-
+            --nv-backdrop-bg: rgba(9, 9, 11, 0.55);
             --bg: rgb(var(--nv-bg));
             --bg2: rgb(var(--nv-bg2));
             --bg3: rgb(var(--nv-bg3));
@@ -118,30 +114,30 @@
 
         /* Calm Deep Slate (Dark Mode) */
         html.dark {
-            --nv-bg: 9 9 11;            /* #0E131B */
-            --nv-bg2: 21 27 38;           /* #151B26 */
-            --nv-bg3: 27 35 50;           /* #1B2332 */
-            --nv-bg4: 34 44 62;           /* #222C3E */
-            --nv-sky: 91 155 213;         /* #5B9BD5 */
-            --nv-sky2: 140 192 238;       /* #8CC0EE */
-            --nv-sky3: 53 107 160;        /* #356BA0 */
-            --nv-sky4: 22 44 70;          /* #162C46 */
-            --nv-text: 230 237 245;       /* #E6EDF5 */
-            --nv-text2: 147 166 189;      /* #93A6BD */
-            --nv-text3: 99 117 140;       /* #63758C */
-            --nv-border: 35 46 64;        /* #232E40 */
-            --nv-border2: 49 64 87;       /* #314057 */
-            --nv-green: 70 193 142;       /* #46C18E */
-            --nv-red: 223 106 106;        /* #DF6A6A */
-            --nv-amber: 223 157 66;       /* #DF9D42 */
-            --nv-on-accent: 11 21 36;     /* #0B1524 */
+            --nv-bg: 9 9 11;
+            --nv-bg2: 17 17 20;
+            --nv-bg3: 24 24 27;
+            --nv-bg4: 34 34 39;
+            --nv-sky: 99 102 241;
+            --nv-sky2: 129 140 248;
+            --nv-sky3: 79 70 229;
+            --nv-sky4: 30 27 75;
+            --nv-text: 244 244 245;
+            --nv-text2: 161 161 170;
+            --nv-text3: 113 113 122;
+            --nv-border: 39 39 42;
+            --nv-border2: 63 63 70;
+            --nv-green: 16 185 129;
+            --nv-red: 239 68 68;
+            --nv-amber: 245 158 11;
+            --nv-on-accent: 255 255 255;
 
-            --nv-card-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-            --nv-hover-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.4);
-            --nv-nav-bg: rgba(14, 19, 27, 0.86);
-            --nv-sidebar-bg: rgba(19, 25, 36, 0.96);
-            --nv-dock-bg: rgba(21, 27, 38, 0.92);
-            --nv-backdrop-bg: rgba(7, 10, 16, 0.72);
+            --nv-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 3px rgba(0, 0, 0, 0.42), 0 10px 28px -16px rgba(0, 0, 0, 0.65);
+            --nv-hover-shadow: 0 12px 28px -12px rgba(99, 102, 241, 0.25);
+            --nv-nav-bg: rgba(17, 17, 20, 0.84);
+            --nv-sidebar-bg: rgba(17, 17, 20, 0.94);
+            --nv-dock-bg: rgba(17, 17, 20, 0.94);
+            --nv-backdrop-bg: rgba(0, 0, 0, 0.72);
         }
 
         html { scroll-behavior: smooth; }
@@ -149,14 +145,14 @@
         body {
             background-color: var(--bg);
             color: var(--text);
-            font-family: 'DM Sans', sans-serif;
+            font-family: var(--rois-font-sans);
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
             transition: background-color 0.35s var(--silk), color 0.35s var(--silk);
         }
 
         .font-display {
-            font-family: 'Outfit', sans-serif;
+            font-family: var(--rois-font-sans);
             letter-spacing: -0.025em;
         }
 
@@ -616,7 +612,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="/css/rois-design-system.css">
+    <link rel="stylesheet" href="/css/rois-design-system.css?v=20261228v2">
 </head>
 <body id="rois-body" class="min-h-screen antialiased selection:bg-nova-sky/25 selection:text-nova-text">
     <a href="#rois-main-content" class="rois-skip-link">Lewati ke konten utama</a>
@@ -762,7 +758,7 @@
 
             const meta = document.getElementById('metaThemeColor');
             if (meta) {
-                meta.setAttribute('content', nextIsDark ? '#0E131B' : '#F5F7FA');
+                meta.setAttribute('content', nextIsDark ? '#09090b' : '#f8fafc');
             }
 
             window.dispatchEvent(new CustomEvent('rois:theme-changed', { detail: { theme } }));

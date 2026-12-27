@@ -18,7 +18,7 @@
         })();
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261228">
+    <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261228v2">
     @stack('head-scripts')
 </head>
 <body class="m-0 p-0">

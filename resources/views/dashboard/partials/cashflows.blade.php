@@ -345,7 +345,7 @@
                             color: p.text2,
                             boxWidth: 10,
                             usePointStyle: true,
-                            font: { family: 'DM Sans', size: 12 }
+                            font: { family: 'Plus Jakarta Sans', size: 12 }
                         }
                     },
                     tooltip: {
@@ -363,14 +363,14 @@
                 scales: {
                     x: {
                         grid: { color: p.grid, drawBorder: false },
-                        ticks: { color: p.text2, font: { family: 'DM Sans', size: 11 }, maxRotation: 0 }
+                        ticks: { color: p.text2, font: { family: 'Plus Jakarta Sans', size: 11 }, maxRotation: 0 }
                     },
                     y: {
                         beginAtZero: true,
                         grid: { color: p.grid, drawBorder: false },
                         ticks: {
                             color: p.text3,
-                            font: { family: 'DM Sans', size: 11 },
+                            font: { family: 'Plus Jakarta Sans', size: 11 },
                             callback: (val) => val >= 1000000 ? (val / 1000000).toFixed(1) + 'jt' : (val >= 1000 ? (val / 1000) + 'rb' : val)
                         }
                     }
