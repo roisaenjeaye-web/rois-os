@@ -1,0 +1,256 @@
+/* ROIS DESIGN SYSTEM v1.0 — Shared Tokens, Components & Accessibility (WCAG 2.2 AA) */
+:root {
+    --rois-bg: 245 247 250;
+    --rois-surface: 255 255 255;
+    --rois-surface-elevated: 238 242 247;
+    --rois-border: 221 228 238;
+    --rois-border-strong: 197 208 223;
+    --rois-text: 22 32 47;
+    --rois-text-secondary: 78 95 117;
+    --rois-text-muted: 100 116 139;
+    --rois-primary: 46 116 181;
+    --rois-secondary: 30 91 148;
+    --rois-success: 24 140 94;
+    --rois-warning: 185 116 21;
+    --rois-danger: 201 68 68;
+    --rois-info: 3 105 161;
+    --rois-offline: 100 116 139;
+    --rois-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+}
+
+html.dark, html[data-theme="dark"] {
+    --rois-bg: 14 19 27;
+    --rois-surface: 20 27 38;
+    --rois-surface-elevated: 28 38 54;
+    --rois-border: 38 51 71;
+    --rois-border-strong: 54 71 98;
+    --rois-text: 235 241 248;
+    --rois-text-secondary: 158 175 198;
+    --rois-text-muted: 132 149 173;
+    --rois-primary: 96 165 250;
+    --rois-secondary: 90 165 236;
+    --rois-success: 34 197 139;
+    --rois-warning: 245 158 11;
+    --rois-danger: 240 100 100;
+    --rois-info: 56 189 248;
+    --rois-offline: 148 163 184;
+    --rois-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 12px 28px -14px rgba(0, 0, 0, 0.5);
+}
+
+/* Accessibility: Skip Link & Focus Ring */
+.rois-skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 9999;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: rgb(var(--rois-primary));
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+}
+.rois-skip-link:focus {
+    left: 12px;
+}
+:focus-visible {
+    outline: 2px solid rgb(var(--rois-primary)) !important;
+    outline-offset: 2px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Tabular Numbers & Status Badges */
+.rois-tabular {
+    font-variant-numeric: tabular-nums;
+}
+.rois-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    border: 1px solid transparent;
+}
+.rois-status-healthy { color: rgb(var(--rois-success)); background: rgba(var(--rois-success), 0.12); border-color: rgba(var(--rois-success), 0.28); }
+.rois-status-warning { color: rgb(var(--rois-warning)); background: rgba(var(--rois-warning), 0.12); border-color: rgba(var(--rois-warning), 0.28); }
+.rois-status-error   { color: rgb(var(--rois-danger));  background: rgba(var(--rois-danger), 0.12);  border-color: rgba(var(--rois-danger), 0.28); }
+.rois-status-pending { color: rgb(var(--rois-info));    background: rgba(var(--rois-info), 0.12);    border-color: rgba(var(--rois-info), 0.28); }
+.rois-status-offline { color: rgb(var(--rois-offline)); background: rgba(var(--rois-offline), 0.12); border-color: rgba(var(--rois-offline), 0.28); }
+
+/* Command Palette (Ctrl+K) */
+.rois-cmd-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1040;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 9999px;
+    border: 1px solid rgb(var(--rois-border-strong));
+    background: rgb(var(--rois-surface));
+    color: rgb(var(--rois-text));
+    box-shadow: var(--rois-shadow);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+@media (max-width: 1023px) {
+    .rois-cmd-fab { bottom: 88px; right: 12px; padding: 8px 12px; min-height: 40px; }
+    .rois-cmd-fab .rois-cmd-kbd { display: none; }
+}
+.rois-cmd-fab:hover {
+    border-color: rgb(var(--rois-primary));
+}
+.rois-cmd-kbd {
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 11px;
+    background: rgb(var(--rois-surface-elevated));
+    border: 1px solid rgb(var(--rois-border));
+    color: rgb(var(--rois-text-secondary));
+}
+.rois-cmd-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2050;
+    background: rgba(7, 11, 18, 0.62);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 72px 16px 16px;
+}
+.rois-cmd-backdrop.open {
+    display: flex;
+}
+.rois-cmd-dialog {
+    width: 100%;
+    max-width: 560px;
+    border-radius: 14px;
+    border: 1px solid rgb(var(--rois-border-strong));
+    background: rgb(var(--rois-surface));
+    color: rgb(var(--rois-text));
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+.rois-cmd-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgb(var(--rois-border));
+}
+.rois-cmd-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: rgb(var(--rois-text));
+    font-size: 15px;
+    outline: none;
+}
+.rois-cmd-list {
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 8px;
+}
+.rois-cmd-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: rgb(var(--rois-text));
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+}
+.rois-cmd-item:hover, .rois-cmd-item[aria-selected="true"] {
+    background: rgba(var(--rois-primary), 0.12);
+    color: rgb(var(--rois-primary));
+}
+.rois-cmd-meta {
+    font-size: 12px;
+    color: rgb(var(--rois-text-secondary));
+}
+
+/* ROIS Theme Bridge for rok-db Bootstrap Views */
+body.rois-theme-app {
+    background-color: rgb(var(--rois-bg)) !important;
+    color: rgb(var(--rois-text)) !important;
+    font-family: 'DM Sans', 'Instrument Sans', system-ui, -apple-system, sans-serif !important;
+}
+body.rois-theme-app .sidebar {
+    background-color: rgb(var(--rois-surface)) !important;
+    border-right: 1px solid rgb(var(--rois-border)) !important;
+    box-shadow: none !important;
+}
+body.rois-theme-app .sidebar .brand {
+    color: rgb(var(--rois-text)) !important;
+}
+body.rois-theme-app .sidebar .brand span {
+    color: rgb(var(--rois-primary)) !important;
+}
+body.rois-theme-app .sidebar a {
+    color: rgb(var(--rois-text-secondary)) !important;
+}
+body.rois-theme-app .sidebar a:hover,
+body.rois-theme-app .sidebar a.active {
+    background-color: rgba(var(--rois-primary), 0.14) !important;
+    color: rgb(var(--rois-primary)) !important;
+}
+body.rois-theme-app .card,
+body.rois-theme-app .stat-box,
+body.rois-theme-app .modal-content {
+    background-color: rgb(var(--rois-surface)) !important;
+    color: rgb(var(--rois-text)) !important;
+    border: 1px solid rgb(var(--rois-border)) !important;
+    box-shadow: var(--rois-shadow) !important;
+}
+body.rois-theme-app .card-header,
+body.rois-theme-app .modal-header,
+body.rois-theme-app .modal-footer {
+    background-color: rgb(var(--rois-surface)) !important;
+    border-color: rgb(var(--rois-border)) !important;
+    color: rgb(var(--rois-text)) !important;
+}
+body.rois-theme-app .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: rgb(var(--rois-text));
+    --bs-table-border-color: rgb(var(--rois-border));
+    --bs-table-striped-bg: rgba(var(--rois-surface-elevated), 0.5);
+    --bs-table-hover-bg: rgba(var(--rois-primary), 0.06);
+    color: rgb(var(--rois-text)) !important;
+}
+body.rois-theme-app .form-control,
+body.rois-theme-app .form-select {
+    background-color: rgb(var(--rois-surface-elevated)) !important;
+    color: rgb(var(--rois-text)) !important;
+    border-color: rgb(var(--rois-border-strong)) !important;
+}
+body.rois-theme-app .text-muted {
+    color: rgb(var(--rois-text-secondary)) !important;
+}
+body.rois-theme-app .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* WCAG 2.2 AA Link & Primary Text Contrast */
+.text-primary { color: rgb(var(--rois-secondary)) !important; }

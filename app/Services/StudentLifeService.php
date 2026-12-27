@@ -653,8 +653,8 @@ class StudentLifeService
 
         try {
             $resp = Http::withHeaders(['X-Bot-Secret' => $secret])
-                ->connectTimeout(1)
-                ->timeout(5)
+                ->connectTimeout(3)
+                ->timeout(10)
                 ->get($url);
 
             if ($resp->successful()) {
