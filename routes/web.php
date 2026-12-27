@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommandActionController;
+use App\Http\Controllers\CommandPageController;
 use App\Http\Controllers\OwnerSecurityController;
 use App\Http\Controllers\SsoLaunchController;
 use App\Http\Middleware\EnsureOwnerTwoFactor;
@@ -117,4 +118,19 @@ Route::middleware([OwnerAuthMiddleware::class, EnsureOwnerTwoFactor::class])->gr
             Route::post('/approvals/{id}/{decision}', [CommandActionController::class, 'decideApproval'])->name('approvals.decide');
         });
     });
+});
+
+// RFC-001 Command Center Pages & Personal OS Clean Alias Routes
+Route::middleware([OwnerAuthMiddleware::class, EnsureOwnerTwoFactor::class])->prefix('command')->name('command.')->group(function (): void {
+    Route::get('/', [CommandPageController::class, 'overview'])->name('overview');
+    Route::get('/vps', [CommandPageController::class, 'vps'])->name('vps');
+    Route::get('/security', [CommandPageController::class, 'security'])->name('security');
+    Route::get('/ops', [CommandPageController::class, 'ops'])->name('ops');
+});
+
+Route::middleware([OwnerAuthMiddleware::class])->group(function (): void {
+    Route::get('/academic', fn () => redirect()->route('dashboard', ['tab' => 'tasks']))->name('personal.academic');
+    Route::get('/finance', fn () => redirect()->route('dashboard', ['tab' => 'cashflows']))->name('personal.finance');
+    Route::get('/life', fn () => redirect()->route('dashboard', ['tab' => 'betta']))->name('personal.life');
+    Route::get('/ai-coach', fn () => redirect()->route('dashboard', ['tab' => 'goals']))->name('personal.ai-coach');
 });

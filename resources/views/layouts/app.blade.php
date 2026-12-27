@@ -31,6 +31,8 @@
             } catch (e) {}
         })();
     </script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261228">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -116,7 +118,7 @@
 
         /* Calm Deep Slate (Dark Mode) */
         html.dark {
-            --nv-bg: 14 19 27;            /* #0E131B */
+            --nv-bg: 9 9 11;            /* #0E131B */
             --nv-bg2: 21 27 38;           /* #151B26 */
             --nv-bg3: 27 35 50;           /* #1B2332 */
             --nv-bg4: 34 44 62;           /* #222C3E */
