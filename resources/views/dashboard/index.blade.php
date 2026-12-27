@@ -3,11 +3,6 @@
 @section('title', 'Dashboard — rois-os')
 
 @section('content')
-<div style="display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--rois-surface-1,#111114);border-bottom:1px solid var(--rois-border,rgba(255,255,255,0.08));font-size:12px;">
-    <a href="{{ route('command.overview') }}" style="padding:4px 10px;border-radius:6px;text-decoration:none;color:var(--rois-text-muted,#a1a1aa);font-weight:600;">◈ Command Center</a>
-    <a href="{{ route('dashboard') }}" style="padding:4px 10px;border-radius:6px;text-decoration:none;background:var(--rois-accent-bg,rgba(99,102,241,0.14));color:var(--rois-accent-text,#a5b4fc);font-weight:600;">★ Personal OS</a>
-    <span style="margin-left:auto;color:var(--rois-text-subtle,#71717a);" class="hidden sm:inline">Ctrl+J Quick Input</span>
-</div>
 <script>document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='j'){e.preventDefault();location.href='{{ route('dashboard', ['tab' => 'input']) }}';}});</script>
 <x-rois.eco-bar active="rois-os" />
 @php

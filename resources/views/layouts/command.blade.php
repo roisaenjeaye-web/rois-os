@@ -26,6 +26,7 @@
     $cmdRoute = request()->route()?->getName() ?? '';
 @endphp
 <div class="rois-shell">
+    <div id="roisSidebarBackdrop" onclick="roisCloseMobileSidebar()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:calc(var(--rois-z-sidebar) - 1);"></div>
     <aside id="roisCmdSidebar" class="rois-sidebar" aria-label="Navigasi Command Center">
         <div class="p-3 border-b border-[var(--rois-border)] flex items-center justify-between gap-2">
             <a href="{{ route('command.overview') }}" class="flex items-center gap-2 no-underline text-[var(--rois-text)] font-bold text-sm">
@@ -33,6 +34,7 @@
                 <span class="rois-hide-collapsed">ROIS<span class="text-[var(--rois-accent-text)]">-OS</span></span>
             </a>
             <button type="button" onclick="roisToggleSidebar()" class="rois-btn rois-btn-sm hidden md:inline-flex" aria-label="Lipat sidebar">⟨⟩</button>
+            <button type="button" onclick="roisCloseMobileSidebar()" class="rois-btn rois-btn-sm md:hidden" aria-label="Tutup menu">✕</button>
         </div>
 
         <div class="p-2.5 rois-hide-collapsed">
@@ -72,7 +74,7 @@
     <div class="rois-main">
         <header class="rois-topbar">
             <div class="flex items-center gap-2 min-w-0">
-                <button type="button" onclick="document.getElementById('roisCmdSidebar').classList.toggle('is-mobile-open')" class="rois-btn rois-btn-sm md:hidden" aria-label="Menu">☰</button>
+                <button type="button" onclick="roisOpenMobileSidebar()" class="rois-btn rois-btn-sm md:hidden" aria-label="Menu">☰</button>
                 <div class="text-xs text-[var(--rois-text-subtle)] truncate">ROIS-OS / <span class="text-[var(--rois-text)] font-semibold">@yield('page_title', 'Command Center')</span></div>
             </div>
             <div class="flex items-center gap-2">
@@ -111,7 +113,7 @@
     <div class="rois-modal">
         <h3 class="m-0 text-base font-bold">Konfirmasi Sudo Diperlukan</h3>
         <p class="text-xs text-[var(--rois-text-muted)] mt-1 mb-4">Masukkan password Owner atau kode 2FA TOTP untuk aksi sensitif (berlaku 15 menit).</p>
-        <input id="roisSudoInput" type="password" class="rois-input mb-3" placeholder="Password Owner atau 6-digit TOTP">
+        <input id="roisSudoInput" type="password" class="rois-input mb-3" placeholder="Password Owner atau 6-digit TOTP" onkeydown="if(event.key==='Enter'){event.preventDefault();roisSubmitSudo();}">
         <div class="flex justify-end gap-2">
             <button type="button" onclick="roisCloseSudo(false)" class="rois-btn">Batal</button>
             <button type="button" onclick="roisSubmitSudo()" class="rois-btn rois-btn-primary">Konfirmasi</button>
@@ -149,6 +151,8 @@ function roisToggleTheme() {
     document.documentElement.classList.toggle('dark', cur === 'dark');
     try { localStorage.setItem('rois_theme', cur); } catch (e) {}
 }
+function roisOpenMobileSidebar(){document.getElementById("roisCmdSidebar").classList.add("is-mobile-open");document.getElementById("roisSidebarBackdrop").style.display="block";}
+function roisCloseMobileSidebar(){document.getElementById("roisCmdSidebar").classList.remove("is-mobile-open");document.getElementById("roisSidebarBackdrop").style.display="none";}
 function roisToggleSidebar() {
     const el = document.getElementById('roisCmdSidebar');
     el.classList.toggle('is-collapsed');
@@ -231,7 +235,7 @@ function roisFilterPalette(q) {
 }
 document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); roisOpenPalette(); }
-    if (e.key === 'Escape') { document.getElementById('roisPalette').classList.remove('is-open'); roisCloseDrawer(); roisCloseSudo(false); }
+    if (e.key === 'Escape') { document.getElementById('roisPalette').classList.remove('is-open'); roisCloseDrawer(); roisCloseSudo(false); roisCloseMobileSidebar(); }
 });
 
 // Visibility-Aware SSE Engine with exponential backoff (1s -> 2s -> 5s -> 15s)

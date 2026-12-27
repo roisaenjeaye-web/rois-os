@@ -165,8 +165,8 @@
             responsive: true,
             maintainAspectRatio: false,
             animation: false,
-            scales: { y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.06)' } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } } },
-            plugins: { legend: { labels: { color: '#a1a1aa', boxWidth: 10 } } }
+            scales: { y: { min: 0, max: 100, grid: { color: (document.documentElement.dataset.theme==='light'?'rgba(0,0,0,0.08)':'rgba(255,255,255,0.06)') }, ticks: { color: (document.documentElement.dataset.theme==='light'?'#52525b':'#a1a1aa') } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: (document.documentElement.dataset.theme==='light'?'#52525b':'#a1a1aa') } } },
+            plugins: { legend: { labels: { color: (document.documentElement.dataset.theme==='light'?'#3f3f46':'#a1a1aa'), boxWidth: 10 } } } // isLightChart
         }
     });
 
