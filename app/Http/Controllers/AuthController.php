@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Services\Security\OwnerSecurityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,11 +26,13 @@ class AuthController extends Controller
 
     public function showLogin(Request $request): View|RedirectResponse
     {
-        if ($request->session()->get('rois_owner_authenticated') === true) return redirect()->route('dashboard');
+        if ($request->session()->get('rois_owner_authenticated') === true) {
+            return redirect()->route('dashboard');
+        }
         return view('auth.login');
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request, OwnerSecurityService $sec): RedirectResponse
     {
         $credentials = $request->validate(['username' => ['required', 'string', 'max:64'], 'password' => ['required', 'string']]);
         $ownerUsername = mb_strtolower(trim((string) config('services.rois.owner_username')));
@@ -42,8 +45,10 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $request->session()->put('rois_owner_authenticated', true);
         $request->session()->put('rois_owner_username', $ownerUsername);
+        $needs2fa = $sec->isTwoFactorEnabled();
+        $request->session()->put('rois_owner_2fa_verified', ! $needs2fa);
         $this->recordAudit($request, $ownerUsername, 'login_success', 'owner');
-        return redirect()->route('dashboard');
+        return redirect()->route($needs2fa ? '2fa.challenge' : 'dashboard');
     }
 
     public function logout(Request $request): RedirectResponse
