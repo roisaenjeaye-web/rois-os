@@ -3,6 +3,7 @@
 @section('title', 'Dashboard — rois-os')
 
 @section('content')
+<x-rois.eco-bar active="rois-os" />
 @php
     $dailyMetric = $budgetUsage['daily'];
 
@@ -274,9 +275,9 @@
 
                 <div class="nv-sidebar-label mb-1 mt-2 border-t border-nova-border pt-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-nova-text3">Ekosistem</div>
                 <div class="nv-sidebar-label mb-2 grid grid-cols-2 gap-1.5">
-                    <a href="http://31.58.231.46:8081/general" target="_blank" rel="noopener" class="rounded-lg border border-nova-border px-2 py-1.5 text-center text-[11px] font-semibold text-nova-text2 transition hover:border-nova-sky hover:text-nova-text">Rois General</a>
-                    <a href="http://31.58.231.46:8081/stok" target="_blank" rel="noopener" class="rounded-lg border border-nova-border px-2 py-1.5 text-center text-[11px] font-semibold text-nova-text2 transition hover:border-nova-sky hover:text-nova-text">rok-db</a>
-                    <a href="http://31.58.231.46:8081/operations" target="_blank" rel="noopener" class="rounded-lg border border-nova-border px-2 py-1.5 text-center text-[11px] font-semibold text-nova-text2 transition hover:border-nova-sky hover:text-nova-text">Ops V3</a>
+                    <a href="http://31.58.231.46:8081/general" class="rounded-lg border border-nova-border px-2 py-1.5 text-center text-[11px] font-semibold text-nova-text2 transition hover:border-nova-sky hover:text-nova-text">Rois General</a>
+                    <a href="http://31.58.231.46:8081/stok" class="rounded-lg border border-nova-border px-2 py-1.5 text-center text-[11px] font-semibold text-nova-text2 transition hover:border-nova-sky hover:text-nova-text">rok-db</a>
+                    <a href="http://31.58.231.46:8081/operations" class="rounded-lg border border-nova-border px-2 py-1.5 text-center text-[11px] font-semibold text-nova-text2 transition hover:border-nova-sky hover:text-nova-text">Ops V3</a>
                     <a href="https://email-aja.vercel.app" target="_blank" rel="noopener" class="rounded-lg border border-nova-border px-2 py-1.5 text-center text-[11px] font-semibold text-nova-text2 transition hover:border-nova-sky hover:text-nova-text">email-aja</a>
                 </div>
                 <form method="POST" action="{{ route('logout') }}" class="shrink-0">
