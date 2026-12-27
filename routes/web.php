@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommandActionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Middleware\OwnerAuthMiddleware;
 use Illuminate\Support\Facades\Route;
@@ -71,3 +72,14 @@ Route::get('/internal/auth-check-owner', function (\Illuminate\Http\Request $req
         ? response()->noContent(200)
         : response()->noContent(401);
 })->name('internal.auth-check-owner');
+
+Route::middleware([OwnerAuthMiddleware::class])->prefix('command/api')->name('command.api.')->group(function (): void {
+    Route::get('/overview', [CommandActionController::class, 'overview'])->name('overview');
+    Route::post('/ban', [CommandActionController::class, 'ban'])->name('ban');
+    Route::post('/unban', [CommandActionController::class, 'unban'])->name('unban');
+    Route::post('/docker/restart', [CommandActionController::class, 'dockerRestart'])->name('docker.restart');
+    Route::get('/docker/logs', [CommandActionController::class, 'dockerLogs'])->name('docker.logs');
+    Route::post('/backup/run', [CommandActionController::class, 'runBackup'])->name('backup.run');
+    Route::post('/incidents/{id}/{action}', [CommandActionController::class, 'decideIncident'])->name('incidents.decide');
+    Route::post('/approvals/{id}/{decision}', [CommandActionController::class, 'decideApproval'])->name('approvals.decide');
+});
