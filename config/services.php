@@ -83,4 +83,27 @@ return [
         'secret' => env('ROK_DB_SECRET', ''),
     ],
 
+
+    'rois_agent' => [
+        'url' => env('ROIS_AGENT_URL', 'http://host.docker.internal:18091'),
+        'secret' => env('ROIS_AGENT_SECRET', ''),
+    ],
+    'general' => [
+        'ingest_token' => env('GENERAL_INGEST_TOKEN', ''),
+        'internal_token' => env('ROIS_INTERNAL_TOKEN', ''),
+        'webhook_secret' => env('ROIS_WEBHOOK_SECRET', ''),
+    ],
+    'internal_web1_url' => env('ROIS_INTERNAL_WEB1_URL', 'http://host.docker.internal:18081'),
+
+
+    'sso' => [
+        'shared_secret' => env('SSO_SHARED_SECRET', ''),
+        'mapped_admin_email' => env('SSO_MAPPED_ADMIN_EMAIL', 'roisalif20@gmail.com'),
+        'audience' => env('APP_SSO_AUDIENCE', 'rois-os'),
+        'targets' => [
+            'rok-db' => env('SSO_TARGET_ROK_DB_URL', 'http://31.58.231.46'),
+            'email-aja' => env('SSO_TARGET_EMAIL_AJA_URL', 'https://email-aja.vercel.app'),
+        ],
+    ],
+
 ];

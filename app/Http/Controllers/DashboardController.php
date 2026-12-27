@@ -352,8 +352,8 @@ class DashboardController extends Controller
             'icsConfigured' => trim((string) config('services.rois.campus_ics_url')) !== '',
             'budgetUsage' => $budgetUsage,
             'cashflowAnalytics' => $cashflowAnalytics,
-            'calendarIcsUrl' => $activeTab === 'calendar' && trim((string) config('services.rois.cron_secret')) !== ''
-                ? route('api.calendar.ics', ['token' => (string) config('services.rois.cron_secret')])
+            'calendarIcsUrl' => $activeTab === 'calendar'
+                ? route('api.calendar.ics', ['token' => app(\App\Services\Security\OwnerSecurityService::class)->getOrCreateIcsToken()])
                 : null,
             'calendarShareInitial' => $activeTab === 'calendar'
                 ? $calendar->buildShareSummary($now->copy(), $now->copy()->addDays(6), ['schedule', 'task'], 'agenda')

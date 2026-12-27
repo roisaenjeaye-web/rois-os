@@ -31,6 +31,8 @@
             } catch (e) {}
         })();
     </script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261228">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -79,12 +81,12 @@
             --nv-sky4: 232 241 250;       /* #E8F1FA */
             --nv-text: 22 32 47;          /* #16202F */
             --nv-text2: 78 95 117;        /* #4E5F75 */
-            --nv-text3: 123 140 163;      /* #7B8CA3 */
+            --nv-text3: 82 98 122;        /* #52627A WCAG AA >= 5.5:1 */
             --nv-border: 221 228 238;     /* #DDE4EE */
             --nv-border2: 197 208 223;    /* #C5D0DF */
-            --nv-green: 24 140 94;        /* #188C5E */
-            --nv-red: 201 68 68;          /* #C94444 */
-            --nv-amber: 185 116 21;       /* #B97415 */
+            --nv-green: 14 110 71;        /* #0E6E47 WCAG AA >= 5.1:1 */
+            --nv-red: 185 28 28;          /* #B91C1C WCAG AA */
+            --nv-amber: 146 86 8;        /* #925608 WCAG AA >= 5.6:1 */
             --nv-on-accent: 255 255 255;  /* #FFFFFF */
 
             --nv-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.07);
@@ -116,7 +118,7 @@
 
         /* Calm Deep Slate (Dark Mode) */
         html.dark {
-            --nv-bg: 14 19 27;            /* #0E131B */
+            --nv-bg: 9 9 11;            /* #0E131B */
             --nv-bg2: 21 27 38;           /* #151B26 */
             --nv-bg3: 27 35 50;           /* #1B2332 */
             --nv-bg4: 34 44 62;           /* #222C3E */
@@ -614,8 +616,10 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/css/rois-design-system.css">
 </head>
-<body class="min-h-screen antialiased selection:bg-nova-sky/25 selection:text-nova-text">
+<body id="rois-body" class="min-h-screen antialiased selection:bg-nova-sky/25 selection:text-nova-text">
+    <a href="#rois-main-content" class="rois-skip-link">Lewati ke konten utama</a>
     @php
         $ephemeralDatabase = config('database.default') === 'sqlite'
             && str_starts_with((string) config('database.connections.sqlite.database'), '/tmp/');
@@ -830,5 +834,6 @@
             });
         });
     </script>
+    <x-rois.command-palette app="rois-os" />
 </body>
 </html>

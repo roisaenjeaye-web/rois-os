@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Cashflow;
 use App\Models\KingdomEvent;
+use App\Services\ControlPlane\HmacSignatureService;
 use App\Services\NotifyService;
 use App\Services\TelegramService;
 use Illuminate\Http\JsonResponse;
@@ -19,14 +20,12 @@ class KingdomJockeyWebhookController extends Controller
 
     public function handle(Request $request): JsonResponse
     {
-        $configuredSecret = trim((string) config('services.kingdom_jockey.webhook_secret'));
-        if ($configuredSecret === '') {
-            $configuredSecret = trim((string) config('services.rois.cron_secret'));
-        }
-
+        $hmacSecret = trim((string) config('services.general.webhook_secret'));
+        $hmacOk = $hmacSecret !== '' && app(HmacSignatureService::class)->verify($request, $hmacSecret, 60);
+        $configuredSecret = trim((string) config('services.kingdom_jockey.webhook_secret')) ?: trim((string) config('services.rois.cron_secret'));
         $providedSecret = (string) ($request->header('X-KJ-Secret') ?: $request->header('X-Cron-Secret', ''));
-
-        if ($configuredSecret === '' || $providedSecret === '' || ! hash_equals($configuredSecret, $providedSecret)) {
+        $legacyOk = $configuredSecret !== '' && $providedSecret !== '' && hash_equals($configuredSecret, $providedSecret);
+        if (! $hmacOk && ! $legacyOk) {
             return response()->json(['ok' => false, 'message' => 'Unauthorized'], 403);
         }
 
