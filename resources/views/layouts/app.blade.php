@@ -83,7 +83,7 @@
             --nv-border: 221 228 238;     /* #DDE4EE */
             --nv-border2: 197 208 223;    /* #C5D0DF */
             --nv-green: 14 110 71;        /* #0E6E47 WCAG AA >= 5.1:1 */
-            --nv-red: 201 68 68;          /* #C94444 */
+            --nv-red: 185 28 28;          /* #B91C1C WCAG AA */
             --nv-amber: 146 86 8;        /* #925608 WCAG AA >= 5.6:1 */
             --nv-on-accent: 255 255 255;  /* #FFFFFF */
 
