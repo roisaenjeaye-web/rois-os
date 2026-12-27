@@ -231,4 +231,33 @@ class GeneralIngestController extends Controller
         }
         return response()->json(['ok' => true]);
     }
+
+    public function backup(Request $request, SecurityAlertNotifier $notifier): JsonResponse
+    {
+        if (! $this->authorizeIngest($request)) return response()->json(['ok' => false, 'message' => 'Unauthorized'], 401);
+        $v = $request->validate([
+            'node' => ['required', 'string', 'max:64'],
+            'target_name' => ['required', 'string', 'max:64'],
+            'size_mb' => ['required', 'numeric', 'min:0'],
+            'checksum_sha256' => ['required', 'string', 'max:64'],
+            'integrity_status' => ['required', Rule::in(['verified', 'corrupted', 'missing'])],
+            'offsite_failed' => ['nullable', 'boolean'],
+        ]);
+        $nodeId = $this->resolveNodeId($v['node']);
+        DB::table('sys_backup_logs')->insert([
+            'node_id' => $nodeId,
+            'target_name' => mb_substr($v['target_name'], 0, 64),
+            'size_mb' => round((float) $v['size_mb'], 2),
+            'checksum_sha256' => mb_substr($v['checksum_sha256'], 0, 64),
+            'integrity_status' => $v['integrity_status'],
+            'backed_up_at' => now('Asia/Jakarta'),
+        ]);
+        if ($v['integrity_status'] !== 'verified' || ! empty($v['offsite_failed'])) {
+            $notifier->notify("Backup Warning ({$v['target_name']})", [
+                "Integrity: {$v['integrity_status']}",
+                ! empty($v['offsite_failed']) ? 'Offsite R2 upload gagal' : 'Cek integritas arsip',
+            ]);
+        }
+        return response()->json(['ok' => true]);
+    }
 }

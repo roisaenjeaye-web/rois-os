@@ -22,6 +22,7 @@ Route::prefix('general/ingest')->name('api.general.ingest.')->group(function ():
     Route::post('/ai', [GeneralIngestController::class, 'ai'])->name('ai');
     Route::post('/cron', [GeneralIngestController::class, 'cron'])->name('cron');
     Route::post('/services', [GeneralIngestController::class, 'services'])->name('services');
+    Route::post('/backup', [GeneralIngestController::class, 'backup'])->name('backup');
     Route::post('/external-auth', [GeneralIngestController::class, 'externalAuth'])->name('external-auth');
 });
 
