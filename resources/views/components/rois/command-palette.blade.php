@@ -17,6 +17,7 @@
             ['label' => 'Cashflow & Budget Control', 'meta' => 'rois-os · Finance', 'url' => '/dashboard?section=cashflows'],
             ['label' => 'Jurnal Trading XAUUSD', 'meta' => 'rois-os · Trading', 'url' => '/dashboard?section=trades'],
             ['label' => 'Health Check JSON', 'meta' => 'rois-os · /api/health', 'url' => '/api/health'],
+            ['label' => 'ROIS Ecosystem Hub (Portal Utama)', 'meta' => 'Portal 1-URL · :80/eco', 'url' => 'http://31.58.231.46/eco'],
             ['label' => 'Rois General (Monitoring)', 'meta' => 'Ekosistem · :8081/general', 'url' => 'http://31.58.231.46:8081/general'],
             ['label' => 'Operations Center V3', 'meta' => 'Ekosistem · :8081/operations', 'url' => 'http://31.58.231.46:8081/operations'],
             ['label' => 'email-aja (Email App)', 'meta' => 'Ekosistem · Vercel', 'url' => 'https://email-aja.vercel.app'],
