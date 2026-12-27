@@ -64,3 +64,10 @@ Route::middleware([OwnerAuthMiddleware::class])->prefix('dashboard')->name('dash
     Route::delete('/goals/{goal}', [DashboardController::class, 'destroyGoal'])->name('.goals.destroy');
     Route::post('/ai-coach', [DashboardController::class, 'askAiCoach'])->name('.ai-coach');
 });
+
+// Internal Nginx auth_request endpoint for SSE proxy (zero PHP-FPM worker lock)
+Route::get('/internal/auth-check-owner', function (\Illuminate\Http\Request $request) {
+    return $request->session()->get('rois_owner_authenticated') === true
+        ? response()->noContent(200)
+        : response()->noContent(401);
+})->name('internal.auth-check-owner');
