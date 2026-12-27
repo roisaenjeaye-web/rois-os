@@ -40,7 +40,7 @@ class InternalControlSummaryController extends Controller
             ->get(['service_name', 'status', 'http_code', 'latency_ms', 'checked_at']);
         $latestAi = DB::table('sys_ai_router_logs')->orderByDesc('id')->first();
         $personalToday = [
-            'open_tasks' => Task::query()->where('is_done', false)->count(),
+            'open_tasks' => Task::query()->whereNotIn('status', ['done', 'completed', 'selesai'])->count(),
             'due_betta' => BettaSchedule::query()->where('is_active', true)->count(),
             'classes_today' => ClassSchedule::query()->where('is_active', true)->where('day_of_week', now('Asia/Jakarta')->dayOfWeekIso)->count(),
         ];
