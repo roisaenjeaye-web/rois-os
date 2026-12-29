@@ -6,7 +6,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 @endpush
 
-@section('content')
+@section('cmd_content')
 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
     <div>
         <h1 class="m-0 text-xl font-bold">Command Center</h1>

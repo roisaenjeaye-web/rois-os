@@ -2,7 +2,7 @@
 @section('title', 'VPS & Docker — ROIS-OS')
 @section('page_title', 'VPS & Docker')
 
-@section('content')
+@section('cmd_content')
 <div class="mb-4">
     <h1 class="m-0 text-xl font-bold">VPS Telemetry &amp; Docker Matrix</h1>
     <p class="m-0 mt-0.5 text-xs text-[var(--rois-text-muted)]">Node: <span class="rois-num">{{ $node->hostname ?? 'vps-main' }}</span> · {{ $node->os_info ?? 'Ubuntu 24.04' }} · Restart container dilindungi Sudo.</p>
