@@ -8,10 +8,11 @@ use App\Http\Controllers\SsoLaunchController;
 use App\Http\Middleware\EnsureOwnerTwoFactor;
 use App\Http\Middleware\EnsureSudoMode;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\RouteBridgeController;
 use App\Http\Middleware\OwnerAuthMiddleware;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('dashboard'));
+Route::get('/', [RouteBridgeController::class, 'home']);
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
@@ -72,15 +73,7 @@ Route::middleware([OwnerAuthMiddleware::class])->prefix('dashboard')->name('dash
 });
 
 // Internal Nginx auth_request endpoint for SSE proxy (zero PHP-FPM worker lock)
-Route::get('/internal/auth-check-owner', function (\Illuminate\Http\Request $request, \App\Services\Security\OwnerSecurityService $sec) {
-    if ($request->session()->get('rois_owner_authenticated') !== true) {
-        return response()->noContent(401);
-    }
-    if ($sec->isTwoFactorEnabled() && $request->session()->get('rois_owner_2fa_verified') !== true) {
-        return response()->noContent(401);
-    }
-    return response()->noContent(200);
-})->name('internal.auth-check-owner');
+Route::get('/internal/auth-check-owner', [RouteBridgeController::class, 'internalAuthCheckOwner'])->name('internal.auth-check-owner');
 
 // RFC-001 Owner Fortress: 2FA, Sudo Mode, Sessions, ICS Rotation & SSO Launch
 Route::middleware([OwnerAuthMiddleware::class])->group(function (): void {
@@ -129,8 +122,8 @@ Route::middleware([OwnerAuthMiddleware::class, EnsureOwnerTwoFactor::class])->pr
 });
 
 Route::middleware([OwnerAuthMiddleware::class])->group(function (): void {
-    Route::get('/academic', fn () => redirect()->route('dashboard', ['tab' => 'tasks']))->name('personal.academic');
-    Route::get('/finance', fn () => redirect()->route('dashboard', ['tab' => 'cashflows']))->name('personal.finance');
-    Route::get('/life', fn () => redirect()->route('dashboard', ['tab' => 'betta']))->name('personal.life');
-    Route::get('/ai-coach', fn () => redirect()->route('dashboard', ['tab' => 'goals']))->name('personal.ai-coach');
+    Route::get('/academic', [RouteBridgeController::class, 'academic'])->name('personal.academic');
+    Route::get('/finance', [RouteBridgeController::class, 'finance'])->name('personal.finance');
+    Route::get('/life', [RouteBridgeController::class, 'life'])->name('personal.life');
+    Route::get('/ai-coach', [RouteBridgeController::class, 'aiCoach'])->name('personal.ai-coach');
 });

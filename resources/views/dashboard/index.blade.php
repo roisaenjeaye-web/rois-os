@@ -4,7 +4,6 @@
 
 @section('content')
 <script>document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='j'){e.preventDefault();location.href='{{ route('dashboard', ['tab' => 'input']) }}';}});</script>
-<x-rois.eco-bar active="rois-os" />
 @php
     $dailyMetric = $budgetUsage['daily'];
 
@@ -69,52 +68,31 @@
 <div class="flex min-h-screen">
     {{-- Collapsible Desktop Rail & Animated Mobile Slide-Over Sidebar --}}
     <aside id="appSidebar" class="nv-sidebar" aria-label="Navigasi Utama rois-os">
-        {{-- Sidebar Brand + Collapse Trigger --}}
-        <div class="nv-brand-wrap flex h-16 items-center justify-between border-b border-nova-border px-3.5">
-            <a href="{{ route('dashboard', ['tab' => 'overview']) }}" class="flex items-center gap-2.5 overflow-hidden text-decoration-none">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-nova-sky text-nova-accent shadow-md shadow-nova-sky/20">
-                    <svg class="h-4 w-4 fill-none stroke-current stroke-[2.5]" viewBox="0 0 16 16" stroke-linecap="round">
-                        <polyline points="2,12 6,7 10,9 14,4" />
-                        <circle cx="14" cy="4" r="1.5" fill="currentColor" stroke="none" />
-                    </svg>
-                </div>
-                <div class="nv-sidebar-label">
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-display text-base font-extrabold text-nova-text">rois-os</span>
-                        <span class="inline-flex items-center gap-1 rounded-full border border-nova-green/30 bg-nova-green/10 px-1.5 py-0.5 text-[9px] font-semibold text-nova-green">
-                            <span class="pulse-dot h-1.5 w-1.5 rounded-full bg-nova-green"></span>
-                            WIB
-                        </span>
-                    </div>
-                    <p class="truncate text-[10px] text-nova-text2">Personal Hub</p>
-                </div>
-            </a>
-
-            {{-- Desktop Collapse Button --}}
+        {{-- Sidebar Brand + LEFT Collapse Trigger --}}
+        <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-nova-border px-3.5">
             <button
                 type="button"
-                onclick="toggleDesktopSidebar()"
-                title="Buka / Tutup Sidebar"
-                aria-label="Toggle Sidebar Desktop"
-                class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-nova-border bg-nova-bg2 text-nova-text2 transition duration-300 hover:border-nova-sky hover:text-nova-sky2 lg:flex"
+                onclick="toggleSidebarCollapse()"
+                title="Lipat / Buka Sidebar"
+                aria-label="Lipat atau Buka Sidebar"
+                class="hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-nova-border bg-nova-bg3 text-nova-text2 transition hover:border-nova-sky/40 hover:text-nova-text"
             >
-                <svg class="nv-collapse-chevron h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="15 18 9 12 15 6" />
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/>
                 </svg>
             </button>
-
-            {{-- Mobile Close Button --}}
             <button
                 type="button"
-                onclick="closeMobileSidebar()"
+                onclick="toggleMobileSidebar()"
                 aria-label="Tutup Menu"
-                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-nova-border bg-nova-bg2 text-nova-text2 transition hover:border-nova-sky hover:text-nova-text lg:hidden"
+                class="inline-flex lg:hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-nova-border bg-nova-bg3 text-nova-text2"
             >
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
+            <a href="{{ route('dashboard') }}" class="nv-sidebar-label flex min-w-0 items-center gap-2 font-display text-base font-extrabold tracking-tight text-nova-text no-underline">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-nova-sky text-xs font-extrabold text-white">R</span>
+                <span class="truncate">rois<span class="text-nova-sky2">-os</span></span>
+            </a>
         </div>
 
         {{-- Grouped Navigation Items --}}
@@ -253,47 +231,77 @@
                     </div>
                 </div>
             @endforeach
+
+            {{-- Server & Monitoring (Integrated in rois-os) --}}
+            <div class="space-y-1 border-t border-nova-border pt-4">
+                <div class="nv-sidebar-label px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-nova-text3">Server &amp; Monitoring</div>
+                <a href="{{ route('command.overview') }}" class="nv-sidebar-item flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-nova-text2 transition hover:bg-nova-bg3 hover:text-nova-text">
+                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span class="nv-sidebar-label truncate">Command Overview</span>
+                </a>
+                <a href="{{ route('command.vps') }}" class="nv-sidebar-item flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-nova-text2 transition hover:bg-nova-bg3 hover:text-nova-text">
+                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+                    <span class="nv-sidebar-label truncate">VPS &amp; Docker</span>
+                </a>
+                <a href="{{ route('command.security') }}" class="nv-sidebar-item flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-nova-text2 transition hover:bg-nova-bg3 hover:text-nova-text">
+                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span class="nv-sidebar-label truncate">Security &amp; 2FA</span>
+                </a>
+                <a href="{{ route('command.ops') }}" class="nv-sidebar-item flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-nova-text2 transition hover:bg-nova-bg3 hover:text-nova-text">
+                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span class="nv-sidebar-label truncate">Ops &amp; Backups</span>
+                </a>
+                <div class="nv-sidebar-label px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-nova-text3">Alat Terpisah</div>
+                <a href="http://31.58.231.46/stok" class="nv-sidebar-item flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-nova-text2 transition hover:bg-nova-bg3 hover:text-nova-text">
+                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    <span class="nv-sidebar-label truncate">RoK Joki (Admin)</span>
+                </a>
+                <a href="http://31.58.231.46/calc/" class="nv-sidebar-item flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-nova-text2 transition hover:bg-nova-bg3 hover:text-nova-text">
+                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>
+                    <span class="nv-sidebar-label truncate">CalcPro</span>
+                </a>
+            </div>
         </nav>
 
-        {{-- Sidebar Footer Quick Utilities --}}
-        <div class="border-t border-nova-border p-3">
-            <div class="nv-sidebar-footer-actions flex items-center gap-2">
-                <form method="POST" action="{{ route('dashboard.sync-ics') }}" class="flex-1">
+        {{-- Sidebar Footer Quick Utilities (Clean vertical stack, zero overlap) --}}
+        <div class="shrink-0 border-t border-nova-border p-3">
+            <div class="flex flex-col gap-1.5">
+                <form method="POST" action="{{ route('dashboard.sync-ics') }}" class="m-0">
                     @csrf
                     <button
                         type="submit"
                         title="{{ $icsConfigured ? 'Sync Kalender ICS' : 'CAMPUS_ICS_URL belum diatur' }}"
-                        class="nv-btn-ghost flex w-full items-center justify-center gap-2 px-2.5 py-2 text-xs font-medium"
+                        class="nv-btn-ghost flex w-full items-center gap-2.5 px-2.5 py-2 text-xs font-medium"
                     >
                         <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="23 4 23 10 17 10" />
                             <polyline points="1 20 1 14 7 14" />
                             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
                         </svg>
-                        <span class="nv-sidebar-label">Sync</span>
+                        <span class="nv-sidebar-label truncate">Sync Kalender</span>
                     </button>
                 </form>
-
-                <div class="nv-sidebar-label mb-1 mt-2 border-t border-nova-border pt-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-nova-text3">Ekosistem</div>
-                <div class="nv-sidebar-label mb-2 grid grid-cols-2 gap-1.5">
-                    <a href="http://31.58.231.46:8081/general" class="rounded-lg border border-nova-border px-2 py-1.5 text-center text-[11px] font-semibold text-nova-text2 transition hover:border-nova-sky hover:text-nova-text">Rois General</a>
-                    <a href="http://31.58.231.46:8081/stok" class="rounded-lg border border-nova-border px-2 py-1.5 text-center text-[11px] font-semibold text-nova-text2 transition hover:border-nova-sky hover:text-nova-text">rok-db</a>
-                    <a href="http://31.58.231.46:8081/operations" class="rounded-lg border border-nova-border px-2 py-1.5 text-center text-[11px] font-semibold text-nova-text2 transition hover:border-nova-sky hover:text-nova-text">Ops V3</a>
-                    <a href="https://email-aja.vercel.app" target="_blank" rel="noopener" class="rounded-lg border border-nova-border px-2 py-1.5 text-center text-[11px] font-semibold text-nova-text2 transition hover:border-nova-sky hover:text-nova-text">email-aja</a>
-                </div>
-                <form method="POST" action="{{ route('logout') }}" class="shrink-0">
+                <button
+                    type="button"
+                    onclick="window.roisToggleTheme && window.roisToggleTheme()"
+                    class="nv-btn-ghost flex w-full items-center gap-2.5 px-2.5 py-2 text-xs font-medium"
+                >
+                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+                    <span class="nv-sidebar-label truncate">Ganti Tema</span>
+                </button>
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
                     @csrf
                     <button
                         type="submit"
                         title="Logout Akun Owner"
-                        class="flex items-center justify-center gap-1.5 rounded-xl border border-nova-red/30 bg-nova-red/10 px-2.5 py-2 text-xs font-medium text-nova-red transition duration-300 hover:bg-nova-red/20"
+                        class="flex w-full items-center gap-2.5 rounded-xl border border-nova-red/30 bg-nova-red/10 px-2.5 py-2 text-xs font-semibold text-nova-red transition hover:bg-nova-red/20"
                     >
                         <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                             <polyline points="16 17 21 12 16 7" />
                             <line x1="21" y1="12" x2="9" y2="12" />
                         </svg>
-                        <span class="nv-sidebar-label">Keluar</span>
+                        <span class="nv-sidebar-label truncate">Keluar</span>
                     </button>
                 </form>
             </div>

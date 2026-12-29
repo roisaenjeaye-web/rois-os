@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id" class="dark" data-app="rois-os">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -28,7 +28,8 @@
         })();
     </script>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261228v2">
+    <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261229v3">
+    <link rel="stylesheet" href="/shared/rois-shell.css?v=20261229v4">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -831,5 +832,6 @@
         });
     </script>
     <x-rois.command-palette app="rois-os" />
+<script src="/shared/rois-shell.js?v=20261229v3"></script>
 </body>
 </html>
