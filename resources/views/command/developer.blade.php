@@ -44,7 +44,7 @@
     <div class="rois-card">
         <h2 class="m-0 mb-2 text-sm font-bold">Autentikasi &amp; Keamanan</h2>
         <ul class="m-0 pl-4 space-y-1.5 text-xs text-[var(--rois-text-muted)]">
-            <li>Aplikas web menggunakan session cookie terenkripsi Laravel + CSRF token untuk permintaan <code>POST/PUT/DELETE</code>.</li>
+            <li>Aplikasi web menggunakan session cookie terenkripsi Laravel + CSRF token untuk permintaan <code>POST/PUT/DELETE</code>.</li>
             <li>Cross-app admin launch (<code>rois-os</code> → <code>rok-db</code> / <code>email-aja</code>) memakai Cryptographic SSO HMAC anti-replay.</li>
             <li>Aksi sensitif VPS (restart Docker, ban IP, backup, cabut sesi) dilindungi <strong>Sudo Mode 15 menit</strong>.</li>
             <li>Gateway <code>9Router</code> hanya di-bind ke <code>127.0.0.1:20128</code> (tidak terekspos ke publik).</li>

@@ -184,9 +184,10 @@ async function confirm2fa() {
     roisOpenDrawer('Simpan 8 Recovery Codes', `<p class="text-xs text-[var(--rois-warn-text)] mb-2">Simpan sekarang! Kode ini hanya tampil sekali:</p><pre class="rois-mono text-xs p-3 rounded-lg" style="background:var(--rois-bg);">${(d.recovery_codes||[]).join('\n')}</pre><button type="button" onclick="location.reload()" class="rois-btn rois-btn-primary w-full mt-3">Sudah Disimpan</button>`);
 }
 async function disable2fa() {
-    if (!confirm('Nonaktifkan 2FA?')) return;
+    openConfirmDialog('Nonaktifkan proteksi TOTP 2FA pada akun Owner?', async () => {
     const r = await roisFetch('/security/2fa/disable', { method: 'POST' });
     if (r.ok) { roisToast('2FA dinonaktifkan', 'ok'); setTimeout(()=>location.reload(), 600); }
+    }, 'Nonaktifkan 2FA');
 }
 async function revokeOne(id) {
     const r = await roisFetch(`/security/sessions/revoke/${encodeURIComponent(id)}`, { method: 'DELETE' });

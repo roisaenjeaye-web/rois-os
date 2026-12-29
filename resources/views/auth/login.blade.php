@@ -1,118 +1,109 @@
 @extends('layouts.app')
 
-@section('title', 'Login Owner — rois-os')
+@section('title', 'Masuk Owner — rois-os')
 
 @section('content')
-<div class="flex min-h-screen flex-col justify-between px-4 py-10 sm:px-6">
-    <div class="mx-auto flex w-full max-w-md items-center justify-between">
-        <div class="flex items-center gap-2.5">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-nova-sky text-nova-accent shadow-md shadow-nova-sky/20">
-                <svg class="h-4 w-4 fill-none stroke-current stroke-[2.5]" viewBox="0 0 16 16" stroke-linecap="round">
-                    <polyline points="2,12 6,7 10,9 14,4" />
-                    <circle cx="14" cy="4" r="1.5" fill="currentColor" stroke="none" />
-                </svg>
+<div class="grid min-h-screen grid-cols-1 lg:grid-cols-12">
+    {{-- Left Interactive 3D Architectural Stage --}}
+    <section class="relative hidden flex-col justify-between overflow-hidden border-r border-[var(--rs-border)] bg-[var(--rs-surface-1)] p-10 lg:col-span-7 lg:flex">
+        <div class="relative z-10 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--rs-cta-bg)] text-xs font-extrabold text-[var(--rs-cta-ink)]">R</span>
+                <span class="text-base font-bold tracking-tight text-[var(--rs-ink)]">rois-os</span>
             </div>
-            <span class="font-display text-lg font-extrabold text-nova-text">rois-os</span>
+            <span class="rs-pill rs-mono">Asia/Jakarta · WIB</span>
         </div>
-        <div class="flex items-center gap-2">
-            <button
-                type="button"
-                onclick="toggleRoisTheme()"
-                title="Ganti Mode Terang / Gelap"
-                aria-label="Ganti Mode Terang atau Gelap"
-                class="flex h-8 w-8 items-center justify-center rounded-lg border border-nova-border2 bg-nova-bg2 text-nova-text2 transition hover:border-nova-sky hover:text-nova-sky2"
-            >
-                <span class="theme-icon-sun">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="4" />
-                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                    </svg>
+
+        <div class="relative z-10 my-auto flex flex-col items-center">
+            <div class="rs-canvas-stage h-[380px] w-full max-w-[540px]">
+                <canvas data-rois-3d="login-core" aria-label="Visualisasi 3D Geodesic Telemetry Core interaktif"></canvas>
+                <div class="pointer-events-none absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-[11px] text-[var(--rs-muted)]">
+                    <span class="rs-mono">ROIS CORE · 3D TELEMETRY</span>
+                    <span>Geser untuk memutar</span>
+                </div>
+            </div>
+
+            <div class="mt-7 w-full max-w-[540px] space-y-2">
+                <h2 class="text-2xl font-bold tracking-tight text-[var(--rs-ink)]">
+                    Kendali penuh kehidupan personal &amp; infrastruktur dalam satu ruang tenang.
+                </h2>
+                <p class="text-sm leading-relaxed text-[var(--rs-muted)]">
+                    Terintegrasi langsung dengan observabilitas VPS real-time, audit keamanan lintas aplikasi, dan ruang kerja harian kuliah, finansial, serta bisnis.
+                </p>
+            </div>
+        </div>
+
+        <div class="relative z-10 flex items-center justify-between text-xs text-[var(--rs-subtle)]">
+            <span class="rs-mono">Owner Control Plane</span>
+            <span class="rs-mono">TiDB Cloud · Sudo Protected</span>
+        </div>
+    </section>
+
+    {{-- Right Executive Auth Panel --}}
+    <main id="rois-main-content" class="flex flex-col justify-between px-5 py-8 sm:px-10 lg:col-span-5 lg:px-12">
+        <div class="mx-auto flex w-full max-w-sm items-center justify-between">
+            <div class="flex items-center gap-2 lg:invisible">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--rs-cta-bg)] text-xs font-extrabold text-[var(--rs-cta-ink)]">R</span>
+                <span class="text-base font-bold tracking-tight text-[var(--rs-ink)]">rois-os</span>
+            </div>
+            <button type="button" onclick="window.roisToggleTheme && window.roisToggleTheme()"
+                    aria-label="Ganti tema gelap atau terang"
+                    class="rs-btn-ghost h-9 w-9 p-0">
+                <span class="theme-icon-sun" aria-hidden="true">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
                 </span>
-                <span class="theme-icon-moon">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                    </svg>
+                <span class="theme-icon-moon" aria-hidden="true">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 </span>
             </button>
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-nova-sky/30 bg-nova-sky/10 px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-nova-sky2">
-                <span class="pulse-dot h-1.5 w-1.5 rounded-full bg-nova-sky"></span>
-                WIB Serverless
-            </span>
         </div>
-    </div>
 
-    <div class="mx-auto my-8 w-full max-w-md">
-        <div class="silk-reveal nv-card nv-hero-card p-7 shadow-xl sm:p-9">
-            <div class="mb-7">
-                <div class="mb-3.5 inline-flex items-center gap-2 rounded-full border border-nova-border bg-nova-bg3/90 px-3 py-1 text-[11px] font-medium tracking-wide text-nova-text2">
-                    <span class="h-1.5 w-1.5 rounded-full bg-nova-green"></span>
-                    Personal Operating System
-                </div>
-                <h1 class="font-display text-3xl font-extrabold tracking-tight text-nova-text">
-                    Selamat datang di <span class="text-nova-sky">rois-os</span>
-                </h1>
-                <p class="mt-2 text-sm leading-relaxed text-nova-text2">
-                    Satu tempat tenang untuk kuliah, absensi 15, keuangan anti-boros, cupang, trading, &amp; Kingdom Jockey.
-                </p>
+        <div class="rs-enter mx-auto my-8 w-full max-w-sm">
+            {{-- Compact Mobile 3D Preview Strip --}}
+            <div class="rs-canvas-stage mb-6 h-36 w-full lg:hidden">
+                <canvas data-rois-3d="login-core" aria-label="Visualisasi 3D Geodesic Core"></canvas>
+            </div>
+
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold tracking-tight text-[var(--rs-ink)]">Masuk sebagai Owner</h1>
+                <p class="mt-1.5 text-sm text-[var(--rs-muted)]">Akses Personal OS dan Server Command Center.</p>
             </div>
 
             @if ($errors->any())
-                <div class="mb-5 rounded-xl border border-nova-red/40 bg-nova-red/10 px-4 py-3 text-sm text-nova-red">
+                <div role="alert" class="mb-5 rounded-xl border border-[var(--rs-danger-border)] bg-[var(--rs-danger-soft)] px-4 py-3 text-xs font-medium text-[var(--rs-danger)]">
                     {{ $errors->first() }}
                 </div>
             @endif
 
             <form method="POST" action="{{ route('login.submit') }}" class="space-y-4">
                 @csrf
-
                 <div>
-                    <label for="username" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-nova-text2">
-                        Username Owner
-                    </label>
-                    <input
-                        id="username"
-                        name="username"
-                        type="text"
-                        autocomplete="username"
-                        value="{{ old('username') }}"
-                        required
-                        autofocus
-                        placeholder="rois"
-                        class="nv-input w-full px-4 py-3 text-sm"
-                    >
+                    <label for="username" class="mb-1.5 block text-xs font-semibold text-[var(--rs-muted)]">Username</label>
+                    <input id="username" name="username" type="text" autocomplete="username" value="{{ old('username') }}" required autofocus placeholder="rois" class="rs-input">
                 </div>
 
                 <div>
-                    <label for="password" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-nova-text2">
-                        Password
-                    </label>
-                    <input
-                        id="password"
-                        name="password"
-                        type="password"
-                        required
-                        placeholder="••••••••"
-                        class="nv-input w-full px-4 py-3 text-sm"
-                    >
+                    <label for="password" class="mb-1.5 block text-xs font-semibold text-[var(--rs-muted)]">Password</label>
+                    <div class="relative">
+                        <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan password owner" class="rs-input pr-11">
+                        <button type="button" onclick="const i=document.getElementById('password');const s=i.type==='password';i.type=s?'text':'password';this.setAttribute('aria-pressed',s?'true':'false');"
+                                aria-label="Tampilkan atau sembunyikan password"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--rs-subtle)] transition hover:text-[var(--rs-ink)]">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
                 </div>
 
-                <button
-                    type="submit"
-                    class="nv-btn-primary group flex w-full items-center justify-center gap-2 px-5 py-3.5 text-sm"
-                >
-                    <span>Masuk ke Command Center</span>
-                    <svg class="h-4 w-4 fill-none stroke-current stroke-2 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 16 16" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="3" y1="8" x2="13" y2="8" />
-                        <polyline points="9,4 13,8 9,12" />
-                    </svg>
+                <button type="submit" data-loading-label="Memverifikasi…" class="rs-btn-primary mt-2 w-full py-3">
+                    <span>Masuk ke Workspace</span>
                 </button>
             </form>
         </div>
-    </div>
 
-    <div class="mx-auto flex w-full max-w-md items-center justify-between text-xs text-nova-text3">
-        <span>rois-os &bull; Asia/Jakarta (WIB)</span>
-        <span>Rp0 Serverless Architecture</span>
-    </div>
+        <div class="mx-auto flex w-full max-w-sm items-center justify-between text-[11px] text-[var(--rs-subtle)]">
+            <span>rois-os Studio</span>
+            <span class="rs-mono">Session Encrypted</span>
+        </div>
+    </main>
 </div>
 @endsection

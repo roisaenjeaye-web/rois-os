@@ -68,11 +68,11 @@
                 <div id="w3dCard" class="workout-3d-card w-full max-w-[260px]" style="height:360px;">
                     {{-- FRONT FACE --}}
                     <div class="workout-3d-face flex h-full w-full items-center justify-center">
-                        <svg viewBox="0 0 240 370" class="h-full w-full drop-shadow-[0_14px_30px_rgba(99,102,241,0.22)]" role="img" aria-label="Model 3D Otot Depan">
+                        <svg viewBox="0 0 240 370" class="h-full w-full drop-shadow-[0_14px_30px_rgba(88,153,255,0.22)]" role="img" aria-label="Model 3D Otot Depan">
                             <defs>
-                                <radialGradient id="bodyGlow" cx="50%" cy="35%" r="55%"><stop offset="0%" stop-color="#6366f1" stop-opacity="0.22"/><stop offset="100%" stop-color="#0c0d13" stop-opacity="0"/></radialGradient>
+                                <radialGradient id="bodyGlow" cx="50%" cy="35%" r="55%"><stop offset="0%" stop-color="#5899ff" stop-opacity="0.22"/><stop offset="100%" stop-color="#0c0d13" stop-opacity="0"/></radialGradient>
                                 <linearGradient id="skin3d" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3a3f54"/><stop offset="55%" stop-color="#232634"/><stop offset="100%" stop-color="#151722"/></linearGradient>
-                                <linearGradient id="muscleGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.52"/><stop offset="100%" stop-color="#4338ca" stop-opacity="0.34"/></linearGradient>
+                                <linearGradient id="muscleGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#84b4ff" stop-opacity="0.52"/><stop offset="100%" stop-color="#4338ca" stop-opacity="0.34"/></linearGradient>
                             </defs>
                             <ellipse cx="120" cy="180" rx="108" ry="165" fill="url(#bodyGlow)"/>
                             {{-- Silhouette Base --}}
@@ -86,24 +86,24 @@
                                 <path d="M156 190 L124 196 L126 278 Q134 318 138 350 L158 350 Q160 315 160 278 Z"/>
                             </g>
                             {{-- Interactive Muscle Zones --}}
-                            <g class="muscle-zone" data-muscle="shoulders" onclick="w3dSelect('shoulders')" fill="url(#muscleGrad)" stroke="#6366f1" stroke-width="1.2">
+                            <g class="muscle-zone" data-muscle="shoulders" onclick="w3dSelect('shoulders')" fill="url(#muscleGrad)" stroke="#5899ff" stroke-width="1.2">
                                 <ellipse cx="69" cy="92" rx="16" ry="14" transform="rotate(-18 69 92)"/>
                                 <ellipse cx="171" cy="92" rx="16" ry="14" transform="rotate(18 171 92)"/>
                             </g>
-                            <g class="muscle-zone is-selected" data-muscle="chest" onclick="w3dSelect('chest')" fill="url(#muscleGrad)" stroke="#818cf8" stroke-width="1.4">
+                            <g class="muscle-zone is-selected" data-muscle="chest" onclick="w3dSelect('chest')" fill="url(#muscleGrad)" stroke="#84b4ff" stroke-width="1.4">
                                 <path d="M81 84 Q100 78 118 86 L118 114 Q100 120 82 112 Z"/>
                                 <path d="M159 84 Q140 78 122 86 L122 114 Q140 120 158 112 Z"/>
                             </g>
-                            <g class="muscle-zone" data-muscle="arms" onclick="w3dSelect('arms')" fill="url(#muscleGrad)" stroke="#6366f1" stroke-width="1.2">
+                            <g class="muscle-zone" data-muscle="arms" onclick="w3dSelect('arms')" fill="url(#muscleGrad)" stroke="#5899ff" stroke-width="1.2">
                                 <ellipse cx="56" cy="128" rx="9.5" ry="20" transform="rotate(8 56 128)"/>
                                 <ellipse cx="184" cy="128" rx="9.5" ry="20" transform="rotate(-8 184 128)"/>
                             </g>
-                            <g class="muscle-zone" data-muscle="core" onclick="w3dSelect('core')" fill="url(#muscleGrad)" stroke="#6366f1" stroke-width="1.1">
+                            <g class="muscle-zone" data-muscle="core" onclick="w3dSelect('core')" fill="url(#muscleGrad)" stroke="#5899ff" stroke-width="1.1">
                                 <rect x="103" y="119" width="15" height="14" rx="4"/><rect x="122" y="119" width="15" height="14" rx="4"/>
                                 <rect x="104" y="136" width="14" height="14" rx="4"/><rect x="122" y="136" width="14" height="14" rx="4"/>
                                 <rect x="106" y="153" width="12" height="18" rx="4"/><rect x="122" y="153" width="12" height="18" rx="4"/>
                             </g>
-                            <g class="muscle-zone" data-muscle="legs" onclick="w3dSelect('legs')" fill="url(#muscleGrad)" stroke="#6366f1" stroke-width="1.2">
+                            <g class="muscle-zone" data-muscle="legs" onclick="w3dSelect('legs')" fill="url(#muscleGrad)" stroke="#5899ff" stroke-width="1.2">
                                 <path d="M88 202 Q104 198 112 208 L109 272 Q98 278 86 270 Z"/>
                                 <path d="M152 202 Q136 198 128 208 L131 272 Q142 278 154 270 Z"/>
                                 <ellipse cx="94" cy="312" rx="9" ry="22"/>

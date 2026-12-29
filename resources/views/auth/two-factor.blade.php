@@ -1,32 +1,29 @@
-<!doctype html>
-<html lang="id" data-theme="dark">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Verifikasi 2FA — ROIS-OS</title>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261228v2">
-    <style>
-        body { background: var(--rois-bg); color: var(--rois-text); font-family: var(--rois-font-sans); min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; padding: 16px; }
-        .card { background: var(--rois-surface-1); border: 1px solid var(--rois-border-strong); border-radius: 14px; padding: 28px; width: 100%; max-width: 380px; }
-        input { width: 100%; box-sizing: border-box; padding: 12px; background: var(--rois-surface-2); border: 1px solid var(--rois-border-strong); color: var(--rois-text); border-radius: 8px; font-family: var(--rois-font-mono); font-size: 18px; letter-spacing: 0.14em; text-align: center; }
-        button { width: 100%; margin-top: 14px; padding: 11px; background: var(--rois-accent); color: #fff; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; }
-        .err { color: var(--rois-danger-text); background: var(--rois-danger-bg); border: 1px solid var(--rois-danger-border); padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
-    </style>
-<script>(function(){try{var t=localStorage.getItem('rois_theme');t=(t==='light'||t==='dark')?t:'dark';document.documentElement.classList.toggle('dark',t==='dark');document.documentElement.dataset.theme=t;}catch(e){}})();</script>
-</head>
-<body>
-<div class="card">
-    <h1 style="margin:0 0 6px;font-size:20px;">Verifikasi 2FA Owner</h1>
-    <p style="margin:0 0 18px;color:var(--rois-text-muted);font-size:13px;">Masukkan 6 digit kode TOTP atau salah satu recovery code.</p>
-    @if ($errors->any())
-        <div class="err">{{ $errors->first() }}</div>
-    @endif
-    <form method="POST" action="{{ url('/2fa') }}">
-        @csrf
-        <input type="text" name="code" placeholder="000000" autocomplete="one-time-code" required autofocus>
-        <button type="submit">Verifikasi &amp; Lanjutkan</button>
-    </form>
-</div>
-</body>
-</html>
+@extends('layouts.app')
+
+@section('title', 'Verifikasi 2FA — rois-os')
+
+@section('content')
+<main id="rois-main-content" class="flex min-h-screen items-center justify-center px-4 py-10">
+    <div class="rs-card rs-enter w-full max-w-sm p-7">
+        <div class="mb-5 flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--rs-signal-border)] bg-[var(--rs-signal-soft)] text-[var(--rs-signal)]">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <div>
+                <h1 class="text-base font-bold text-[var(--rs-ink)]">Verifikasi 2FA Owner</h1>
+                <p class="text-xs text-[var(--rs-muted)]">Masukkan 6 digit kode TOTP atau recovery code.</p>
+            </div>
+        </div>
+        @if ($errors->any())
+            <div role="alert" class="mb-4 rounded-xl border border-[var(--rs-danger-border)] bg-[var(--rs-danger-soft)] px-3.5 py-2.5 text-xs text-[var(--rs-danger)]">
+                {{ $errors->first() }}
+            </div>
+        @endif
+        <form method="POST" action="{{ url('/2fa') }}" class="space-y-4">
+            @csrf
+            <input type="text" name="code" placeholder="000000" autocomplete="one-time-code" required autofocus class="rs-input rs-mono text-center text-lg tracking-[0.2em]">
+            <button type="submit" data-loading-label="Memverifikasi…" class="rs-btn-primary w-full py-2.5">Verifikasi &amp; Lanjutkan</button>
+        </form>
+    </div>
+</main>
+@endsection

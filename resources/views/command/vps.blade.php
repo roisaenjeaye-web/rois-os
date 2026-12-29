@@ -60,11 +60,12 @@ async function openDockerLogs(name) {
     roisOpenDrawer(`Logs: ${name}`, `<pre class="rois-mono text-[11px] leading-relaxed p-3 rounded-lg overflow-x-auto" style="background:var(--rois-bg);border:1px solid var(--rois-border);">${esc((d.data?.lines || []).join('\n') || '(kosong)')}</pre>`);
 }
 async function restartContainer(name) {
-    if (!confirm(`Restart container ${name}?`)) return;
+    openConfirmDialog(`Restart container ${name}? Layanan sempat berhenti 2–5 detik.`, async () => {
     const r = await roisFetch('/command/api/docker/restart', { method: 'POST', body: { container: name } });
     const d = await r.json();
     if (r.ok && d.ok) roisToast(`${name} berhasil di-restart`, 'ok');
     else roisToast(d.message || 'Restart gagal', 'err');
+    }, 'Restart Container');
 }
 window.roisStream.subscribe((d) => {
     document.getElementById('vCpu').textContent = (d.cpu?.total_pct ?? 0) + '%';
