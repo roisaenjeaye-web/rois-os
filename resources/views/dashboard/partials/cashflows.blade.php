@@ -1,4 +1,40 @@
 <div class="space-y-6">
+{{-- Interactive 3D Holographic Wealth Card --}}
+    @php
+        $cfBal = (float) ($cashflowSummary['balance']['net'] ?? 0);
+        $cf30 = $cashflowAnalytics['series']['30d'] ?? ($cashflowSummary['month'] ?? []);
+        $cfIn = (float) ($cf30['total_income'] ?? $cf30['income'] ?? 0);
+        $cfOut = (float) ($cf30['total_expense'] ?? $cf30['expense'] ?? 0);
+        $cfShield = ($budgetUsage['daily']['level'] ?? 'safe');
+    @endphp
+    <div class="workout-3d-stage">
+        <div id="holoWealthCard" onmousemove="roisTiltCard(event,this)" onmouseleave="this.style.transform=''" class="holo-card-3d rounded-2xl border border-indigo-400/30 bg-gradient-to-br from-[#161731] via-[#111827] to-[#0b2321] p-5 shadow-xl">
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-indigo-300">
+                        <span>◈ ROIS Wealth Vault</span>
+                        <span class="rounded-full border px-2 py-0.5 text-[10px] {{ $cfShield === 'exceeded' ? 'border-red-400/40 bg-red-500/15 text-red-300' : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300' }}">
+                            {{ $cfShield === 'exceeded' ? 'Over Limit' : 'Shield Aman' }}
+                        </span>
+                    </div>
+                    <p class="font-display mt-2 text-3xl font-extrabold tracking-tight text-white">Rp {{ number_format($cfBal, 0, ',', '.') }}</p>
+                    <p class="mt-1 text-xs text-slate-300/80">30H Masuk: <strong class="text-emerald-300">+Rp {{ number_format($cfIn, 0, ',', '.') }}</strong> &bull; Keluar: <strong class="text-rose-300">-Rp {{ number_format($cfOut, 0, ',', '.') }}</strong></p>
+                </div>
+                <div class="hidden sm:flex h-14 w-20 items-center justify-center rounded-xl border border-white/15 bg-white/5 font-mono text-xs font-bold tracking-widest text-indigo-200 backdrop-blur">
+                    3D • LIVE
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+    window.roisTiltCard = window.roisTiltCard || function(e, el) {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`;
+    };
+    </script>
+
     @php
         $cfStats = $cashflowAnalytics['stats'];
         $cfSeries = $cashflowAnalytics['series'];

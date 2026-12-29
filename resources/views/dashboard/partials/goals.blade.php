@@ -1,4 +1,30 @@
 <div class="space-y-6">
+{{-- Interactive Orbital Goals Visualizer --}}
+    @php
+        $gFinPct = ($goalsSummary['finance_target'] ?? 0) > 0 ? min(100, round((($goalsSummary['finance_current'] ?? 0) / $goalsSummary['finance_target']) * 100, 1)) : 0;
+        $gActive = (int) ($goalsSummary['active_count'] ?? 0);
+        $gDone = (int) ($goalsSummary['completed_count'] ?? 0);
+    @endphp
+    <div id="orbitalGoalsViz" class="nv-card flex flex-wrap items-center justify-between gap-6 p-5">
+        <div class="flex items-center gap-5">
+            <svg viewBox="0 0 180 180" class="h-32 w-32 shrink-0">
+                <circle cx="90" cy="90" r="76" fill="none" stroke="rgba(99,102,241,0.18)" stroke-width="2" stroke-dasharray="4 6"/>
+                <circle cx="90" cy="90" r="56" fill="none" stroke="rgba(16,185,129,0.22)" stroke-width="8"/>
+                <circle cx="90" cy="90" r="56" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ round(351.85 * $gFinPct / 100, 1) }} 352" transform="rotate(-90 90 90)"/>
+                <g class="orbit-ring-spin"><circle cx="90" cy="14" r="5.5" fill="#818cf8"/></g>
+                <g class="orbit-ring-spin-rev"><circle cx="90" cy="166" r="4" fill="#34d399"/></g>
+                <text x="90" y="88" text-anchor="middle" fill="var(--text)" font-size="24" font-weight="800">{{ $gFinPct }}%</text>
+                <text x="90" y="106" text-anchor="middle" fill="var(--text3)" font-size="10" font-weight="700" letter-spacing="1.2">FINANCE</text>
+            </svg>
+            <div>
+                <span class="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">Orbital Tracker</span>
+                <h3 class="font-display mt-2 text-lg font-extrabold text-nova-text">Fokus &amp; Pencapaian</h3>
+                <p class="mt-1 text-xs text-nova-text2"><strong class="text-nova-sky2">{{ $gActive }}</strong> goal aktif &bull; <strong class="text-nova-green">{{ $gDone }}</strong> goal selesai</p>
+            </div>
+        </div>
+        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'goals']) }}" class="nv-btn-primary px-4 py-2 text-xs font-semibold">+ Tambah Goal</a>
+    </div>
+
     {{-- Goals Summary --}}
     @php
         $financePct = $goalsSummary['finance_target'] > 0

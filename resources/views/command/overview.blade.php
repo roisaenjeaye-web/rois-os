@@ -18,6 +18,30 @@
     </div>
 </div>
 
+{{-- Live Interactive VPS Architecture Topology --}}
+<div id="vpsTopologyMap" class="rois-card mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+            <h2 class="m-0 text-sm font-bold">Live Infrastructure Topology</h2>
+            <p class="m-0 text-[11px] text-[var(--rois-text-muted)]">Arsitektur 3 zona terisolasi &bull; aliran paket data real-time</p>
+        </div>
+        <span class="rois-badge rois-badge-ok">● 5 Nodes Online</span>
+    </div>
+    <svg viewBox="0 0 760 170" class="w-full h-auto max-h-44">
+        <defs><linearGradient id="nodeBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#111114"/></linearGradient></defs>
+        <path class="topo-flow-line" d="M120 85 L270 42" stroke="#6366f1" stroke-width="2" fill="none"/>
+        <path class="topo-flow-line" d="M120 85 L270 128" stroke="#f59e0b" stroke-width="2" fill="none"/>
+        <path class="topo-flow-line" d="M410 42 L570 42" stroke="#10b981" stroke-width="2" fill="none"/>
+        <path class="topo-flow-line" d="M410 128 L570 128" stroke="#38bdf8" stroke-width="2" fill="none"/>
+        <path class="topo-flow-line" d="M410 42 L570 128" stroke="#818cf8" stroke-width="1.5" opacity="0.6" fill="none"/>
+        <g transform="translate(20,57)"><rect width="105" height="56" rx="12" fill="url(#nodeBg)" stroke="#6366f1" stroke-width="1.5"/><text x="52" y="25" text-anchor="middle" fill="#e0e7ff" font-size="11" font-weight="800">Nginx Edge</text><text x="52" y="42" text-anchor="middle" fill="#94a3b8" font-size="9">gzip • Fail2Ban</text></g>
+        <g transform="translate(270,14)"><rect width="140" height="56" rx="12" fill="url(#nodeBg)" stroke="#6366f1" stroke-width="1.5"/><circle cx="14" cy="14" r="3.5" fill="#10b981"/><text x="72" y="26" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">rois-os :8082</text><text x="72" y="42" text-anchor="middle" fill="#a5b4fc" font-size="9">Owner + Command</text></g>
+        <g transform="translate(270,100)"><rect width="140" height="56" rx="12" fill="#1c1509" stroke="#f59e0b" stroke-width="1.5"/><circle cx="14" cy="14" r="3.5" fill="#10b981"/><text x="72" y="26" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">rok-db :8081</text><text x="72" y="42" text-anchor="middle" fill="#fbbf24" font-size="9">Tim RoK (Isolated)</text></g>
+        <g transform="translate(570,14)"><rect width="160" height="56" rx="12" fill="#0c1d18" stroke="#10b981" stroke-width="1.5"/><circle cx="14" cy="14" r="3.5" fill="#10b981"/><text x="82" y="26" text-anchor="middle" fill="#d1fae5" font-size="11" font-weight="800">Hermes + 9Router</text><text x="82" y="42" text-anchor="middle" fill="#6ee7b7" font-size="9">AI Gateway • Telegram</text></g>
+        <g transform="translate(570,100)"><rect width="160" height="56" rx="12" fill="#0d1824" stroke="#38bdf8" stroke-width="1.5"/><circle cx="14" cy="14" r="3.5" fill="#10b981"/><text x="82" y="26" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="800">TiDB Cloud SG</text><text x="82" y="42" text-anchor="middle" fill="#7dd3fc" font-size="9">Daily .sql.gz OK</text></g>
+    </svg>
+</div>
+
 {{-- Row 1: 4 KPI Cards --}}
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
     <div class="rois-card">

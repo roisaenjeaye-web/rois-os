@@ -53,7 +53,10 @@
                 <h2 class="font-display text-base font-bold text-nova-text">Interactive 3D Muscle Studio</h2>
                 <p class="text-xs text-nova-text2">Klik bagian otot atau putar model Depan ↔ Belakang untuk lihat target latihan &amp; sesi lu.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="w3dApplySplit('push')" class="nv-btn-ghost px-2.5 py-1.5 text-[11px] font-semibold">Push</button>
+                <button type="button" onclick="w3dApplySplit('pull')" class="nv-btn-ghost px-2.5 py-1.5 text-[11px] font-semibold">Pull</button>
+                <button type="button" onclick="w3dApplySplit('legs')" class="nv-btn-ghost px-2.5 py-1.5 text-[11px] font-semibold">Legs</button>
                 <button type="button" id="w3dBtnFront" onclick="w3dSetView('front')" class="nv-btn-primary px-3 py-1.5 text-xs">Depan</button>
                 <button type="button" id="w3dBtnBack" onclick="w3dSetView('back')" class="nv-btn-ghost px-3 py-1.5 text-xs">Belakang</button>
             </div>
@@ -239,6 +242,24 @@
             document.getElementById('w3dExercises').innerHTML = d.ex.map(([name, sets]) =>
                 `<div class="flex items-center justify-between rounded-xl border border-nova-border bg-nova-bg2 px-3 py-2 text-xs"><span class="font-semibold text-nova-text">${name}</span><span class="font-mono text-nova-sky2">${sets}</span></div>`
             ).join('');
+        };
+        window.w3dApplySplit = function(sp) {
+            const map = {
+                push: { view: 'front', keys: ['chest', 'shoulders', 'arms'], label: 'PUSH SPLIT', title: 'Push Day (Chest + Shoulders + Arms)', desc: 'Fokus dorong: dada, bahu depan/samping, dan triceps.', ex: [['Incline DB Press', '4×8–10'], ['Overhead Press', '3×8–10'], ['Lateral Raises', '4×15'], ['Tricep Rope Pushdown', '3×12–15']] },
+                pull: { view: 'back', keys: ['back', 'arms', 'shoulders'], label: 'PULL SPLIT', title: 'Pull Day (Back + Rear Delt + Biceps)', desc: 'Fokus tarik: lats lebar, traps, rear delt, dan biceps.', ex: [['Pull-Up / Lat Pulldown', '4×8–10'], ['Seated / Barbell Row', '4×10'], ['Face Pulls', '3×15'], ['Hammer Curl', '3×12']] },
+                legs: { view: 'front', keys: ['legs', 'glutes', 'core'], label: 'LEGS SPLIT', title: 'Leg Day (Quads + Glutes + Core)', desc: 'Pondasi kaki penuh, glutes, dan stabilitas core.', ex: [['Squat / Leg Press', '4×8–10'], ['Romanian Deadlift', '4×10'], ['Bulgarian Split Squat', '3×10'], ['Hanging Leg Raise', '3×12']] },
+            };
+            const cfg = map[sp]; if (!cfg) return;
+            w3dSetView(cfg.view);
+            document.querySelectorAll('.muscle-zone').forEach(el => el.classList.toggle('is-selected', cfg.keys.includes(el.dataset.muscle)));
+            document.querySelectorAll('.w3d-chip').forEach(el => {
+                const on = cfg.keys.includes(el.dataset.mchip);
+                el.className = 'w3d-chip rounded-full border px-3 py-1.5 text-xs font-semibold transition ' + (on ? 'border-nova-sky bg-nova-sky/15 text-nova-sky2' : 'border-nova-border bg-nova-bg3 text-nova-text2 hover:border-nova-sky/50');
+            });
+            document.getElementById('w3dSplitBadge').textContent = cfg.label;
+            document.getElementById('w3dTitle').textContent = cfg.title;
+            document.getElementById('w3dDesc').textContent = cfg.desc;
+            document.getElementById('w3dExercises').innerHTML = cfg.ex.map(([n,st]) => `<div class="flex items-center justify-between rounded-xl border border-nova-border bg-nova-bg2 px-3 py-2 text-xs"><span class="font-semibold text-nova-text">${n}</span><span class="font-mono text-nova-sky2">${st}</span></div>`).join('');
         };
         w3dSelect('chest');
     })();
