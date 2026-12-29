@@ -100,6 +100,8 @@ Route::middleware([OwnerAuthMiddleware::class, EnsureOwnerTwoFactor::class])->gr
 
     Route::prefix('command/api')->name('command.api.')->group(function (): void {
         Route::get('/overview', [CommandActionController::class, 'overview'])->name('overview');
+        Route::get('/openapi.json', [CommandPageController::class, 'openapi'])->name('openapi');
+        Route::get('/export-json', [CommandPageController::class, 'exportJson'])->name('export-json');
         Route::get('/docker/logs', [CommandActionController::class, 'dockerLogs'])->name('docker.logs');
         Route::post('/incidents/{id}/{action}', [CommandActionController::class, 'decideIncident'])->name('incidents.decide');
 
@@ -119,6 +121,7 @@ Route::middleware([OwnerAuthMiddleware::class, EnsureOwnerTwoFactor::class])->pr
     Route::get('/vps', [CommandPageController::class, 'vps'])->name('vps');
     Route::get('/security', [CommandPageController::class, 'security'])->name('security');
     Route::get('/ops', [CommandPageController::class, 'ops'])->name('ops');
+    Route::get('/developer', [CommandPageController::class, 'developer'])->name('developer');
 });
 
 Route::middleware([OwnerAuthMiddleware::class])->group(function (): void {

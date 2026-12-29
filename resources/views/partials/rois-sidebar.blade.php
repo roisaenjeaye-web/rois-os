@@ -31,10 +31,7 @@
         ['label' => 'VPS & Docker', 'url' => route('command.vps'), 'active' => $activeCmdRoute === 'command.vps', 'icon' => 'server'],
         ['label' => 'Security & 2FA', 'url' => route('command.security'), 'active' => $activeCmdRoute === 'command.security', 'icon' => 'shield'],
         ['label' => 'Ops & Backups', 'url' => route('command.ops'), 'active' => $activeCmdRoute === 'command.ops', 'icon' => 'cog'],
-        ['label' => 'Rois General', 'sso_next' => '/general', 'url' => 'http://31.58.231.46/general', 'active' => false, 'icon' => 'activity'],
-        ['label' => 'Eco Hub', 'sso_next' => '/eco', 'url' => 'http://31.58.231.46/eco', 'active' => false, 'icon' => 'layers'],
-        ['label' => 'Operations V3', 'sso_next' => '/operations', 'url' => 'http://31.58.231.46/operations', 'active' => false, 'icon' => 'sliders'],
-        ['label' => 'Developer Portal', 'sso_next' => '/developer', 'url' => 'http://31.58.231.46/developer', 'active' => false, 'icon' => 'code'],
+        ['label' => 'Developer & API', 'url' => route('command.developer'), 'active' => $activeCmdRoute === 'command.developer', 'icon' => 'code'],
     ];
 @endphp
 <div id="sidebarBackdrop" class="nv-sidebar-backdrop lg:hidden" onclick="closeMobileSidebar()" aria-hidden="true"></div>
