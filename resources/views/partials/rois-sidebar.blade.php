@@ -31,10 +31,10 @@
         ['label' => 'VPS & Docker', 'url' => route('command.vps'), 'active' => $activeCmdRoute === 'command.vps', 'icon' => 'server'],
         ['label' => 'Security & 2FA', 'url' => route('command.security'), 'active' => $activeCmdRoute === 'command.security', 'icon' => 'shield'],
         ['label' => 'Ops & Backups', 'url' => route('command.ops'), 'active' => $activeCmdRoute === 'command.ops', 'icon' => 'cog'],
-        ['label' => 'Rois General', 'url' => 'http://31.58.231.46/general', 'active' => false, 'icon' => 'activity'],
-        ['label' => 'Eco Hub', 'url' => 'http://31.58.231.46/eco', 'active' => false, 'icon' => 'layers'],
-        ['label' => 'Operations V3', 'url' => 'http://31.58.231.46/operations', 'active' => false, 'icon' => 'sliders'],
-        ['label' => 'Developer Portal', 'url' => 'http://31.58.231.46/developer', 'active' => false, 'icon' => 'code'],
+        ['label' => 'Rois General', 'sso_next' => '/general', 'url' => 'http://31.58.231.46/general', 'active' => false, 'icon' => 'activity'],
+        ['label' => 'Eco Hub', 'sso_next' => '/eco', 'url' => 'http://31.58.231.46/eco', 'active' => false, 'icon' => 'layers'],
+        ['label' => 'Operations V3', 'sso_next' => '/operations', 'url' => 'http://31.58.231.46/operations', 'active' => false, 'icon' => 'sliders'],
+        ['label' => 'Developer Portal', 'sso_next' => '/developer', 'url' => 'http://31.58.231.46/developer', 'active' => false, 'icon' => 'code'],
     ];
 @endphp
 <div id="sidebarBackdrop" class="nv-sidebar-backdrop lg:hidden" onclick="closeMobileSidebar()" aria-hidden="true"></div>
@@ -91,7 +91,11 @@
             <p class="nv-group-title mb-2 px-3 text-[10px] font-bold uppercase tracking-widest text-nova-text3">Server &amp; Monitoring</p>
             <div class="space-y-1">
                 @foreach ($serverLinks as $sl)
+                    @if(!empty($sl['sso_next']))
+                    <form method="POST" action="{{ route('sso.launch', 'rok-db') }}" class="m-0">@csrf<input type="hidden" name="next" value="{{ $sl['sso_next'] }}"><button type="submit" class="nv-nav-item w-full text-left bg-transparent border-0 cursor-pointer">
+                    @else
                     <a href="{{ $sl['url'] }}" class="nv-nav-item {{ $sl['active'] ? 'active' : '' }}">
+                    @endif
                         <svg class="nv-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             @switch($sl['icon'])
                                 @case('grid')<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>@break
@@ -105,7 +109,7 @@
                             @endswitch
                         </svg>
                         <span class="nv-sidebar-label flex-1 truncate">{{ $sl['label'] }}</span>
-                    </a>
+                    @if(!empty($sl['sso_next']))</button></form>@else</a>@endif
                 @endforeach
             </div>
         </div>
@@ -158,3 +162,4 @@
         </div>
     </div>
 </aside>
+<script>(function(){try{var n=document.querySelector('#appSidebar nav');if(!n)return;var k='rois_sb_scroll_web2',y=sessionStorage.getItem(k);if(y!==null){n.scrollTop=parseInt(y,10)||0;}else{var a=n.querySelector('.active');if(a&&a.scrollIntoView)a.scrollIntoView({block:'center'});}n.addEventListener('scroll',function(){try{sessionStorage.setItem(k,String(n.scrollTop));}catch(e){}},{passive:true});n.addEventListener('click',function(){try{sessionStorage.setItem(k,String(n.scrollTop));}catch(e){}},true);}catch(e){}})();</script>
