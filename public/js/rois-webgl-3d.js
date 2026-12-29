@@ -185,6 +185,7 @@
       let nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0];
       const nl = Math.hypot(nx, ny, nz) || 1;
       nx /= nl; ny /= nl; nz /= nl;
+      if (nx * a[0] + ny * a[1] + nz * a[2] < 0) { nx = -nx; ny = -ny; nz = -nz; }
       const base = pos.length / 3;
       pos.push(...a, ...b, ...c);
       norm.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);

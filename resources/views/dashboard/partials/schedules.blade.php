@@ -4,7 +4,7 @@
             <h2 class="font-display text-base font-bold text-nova-text">Jadwal Kuliah Mingguan ({{ $schedules->where('is_active', true)->count() }} Aktif)</h2>
             <p class="text-xs text-nova-text2">Tersinkron otomatis ke Kalender &amp; pengingat pagi (dikecualikan dari ping D-30)</p>
         </div>
-        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'schedules']) }}" class="nv-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
+        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'schedules']) }}" class="rs-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />

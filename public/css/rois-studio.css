@@ -84,7 +84,21 @@
   --rois-danger-border: var(--rs-danger-border);
   --rois-info-text: var(--rs-signal);
   --rois-info-bg: var(--rs-signal-soft);
-  --rois-info-border: var(--rs-signal-border);
+    --rois-info-border: var(--rs-signal-border);
+  --bg: var(--rs-bg);
+  --bg2: var(--rs-surface-1);
+  --bg3: var(--rs-surface-2);
+  --bg4: var(--rs-surface-3);
+  --text: var(--rs-ink);
+  --text2: var(--rs-muted);
+  --text3: var(--rs-subtle);
+  --border: var(--rs-border);
+  --border2: var(--rs-border-strong);
+  --sky: var(--rs-signal);
+  --sky2: var(--rs-signal);
+  --green: var(--rs-ok);
+  --red: var(--rs-danger);
+  --amber: var(--rs-warn);
 }
 
 html.dark {
@@ -142,7 +156,21 @@ html.dark {
   --nv-amber: 226 164 47;
   --nv-on-accent: 10 11 14;
   --nv-nav-bg: rgba(14, 16, 22, 0.82);
-  --nv-sidebar-bg: rgba(13, 15, 20, 0.96);
+    --nv-sidebar-bg: rgba(13, 15, 20, 0.96);
+  --bg: var(--rs-bg);
+  --bg2: var(--rs-surface-1);
+  --bg3: var(--rs-surface-2);
+  --bg4: var(--rs-surface-3);
+  --text: var(--rs-ink);
+  --text2: var(--rs-muted);
+  --text3: var(--rs-subtle);
+  --border: var(--rs-border);
+  --border2: var(--rs-border-strong);
+  --sky: var(--rs-signal);
+  --sky2: var(--rs-signal);
+  --green: var(--rs-ok);
+  --red: var(--rs-danger);
+  --amber: var(--rs-warn);
 }
 
 /* Base Reset & Typography Hygiene */
@@ -801,3 +829,44 @@ html:not(.dark) .rs-chip-group {
   .rs-media-bg, .rs-cinema-sheen::before, .rs-radar-dot::after { animation: none !important; }
   .rs-tilt { transform: none !important; }
 }
+
+/* === AUDIT FIXES: Icon-button padding, Command button cascade & Orbital motion === */
+.nv-btn-ghost.w-7, .nv-btn-ghost.w-8, .nv-btn-ghost.w-9,
+.rs-btn-ghost.w-7, .rs-btn-ghost.w-8, .rs-btn-ghost.w-9,
+.rs-btn-ghost.p-0, .nv-btn-ghost.p-0 {
+  padding: 0 !important;
+}
+
+/* Ensure Command Center primary / semantic buttons ALWAYS override base .rois-btn */
+.rois-cmd-scope .rois-btn.rois-btn-primary {
+  background: var(--rs-cta-bg) !important;
+  border-color: var(--rs-cta-bg) !important;
+  color: var(--rs-cta-ink) !important;
+  font-weight: 600 !important;
+}
+.rois-cmd-scope .rois-btn.rois-btn-primary:hover {
+  background: var(--rs-cta-hover) !important;
+  border-color: var(--rs-cta-hover) !important;
+}
+.rois-cmd-scope .rois-btn.rois-btn-ok {
+  background: var(--rs-ok-soft) !important;
+  border-color: var(--rs-ok-border) !important;
+  color: var(--rs-ok) !important;
+}
+.rois-cmd-scope .rois-btn.rois-btn-danger {
+  background: var(--rs-danger-soft) !important;
+  border-color: var(--rs-danger-border) !important;
+  color: var(--rs-danger) !important;
+}
+
+/* Smooth Orbital Goal Rings */
+@keyframes rsOrbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes rsOrbitSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+.orbit-ring-spin { transform-origin: 90px 90px; animation: rsOrbitSpin 16s linear infinite; }
+.orbit-ring-spin-rev { transform-origin: 90px 90px; animation: rsOrbitSpinRev 22s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring-spin, .orbit-ring-spin-rev { animation: none !important; }
+}
+
+/* FullCalendar crisp width fit */
+.fc .fc-scrollgrid, .fc .fc-col-header, .fc .fc-daygrid-body, .fc .fc-daygrid-body table { width: 100% !important; max-width: 100% !important; }

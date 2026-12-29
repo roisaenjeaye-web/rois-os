@@ -19,9 +19,6 @@
 <div class="space-y-6">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-nova-sky/30 bg-nova-sky/10 px-2.5 py-0.5 text-[11px] font-semibold text-nova-sky2">
-                Terpisah dari Tampilan Dashboard
-            </span>
             <h2 class="font-display mt-2 text-lg font-bold text-nova-text">Pilih Form Input</h2>
         </div>
 

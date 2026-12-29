@@ -19,12 +19,13 @@
 </div>
 
 <div id="ops-incidents" class="rois-card">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-[var(--rs-muted)]">Daftar Insiden</span><div class="rs-chip-group"><button type="button" data-inc-filter="all" onclick="filterOpsIncidents('all',this)" class="rs-chip-btn is-active">Semua</button><button type="button" data-inc-filter="open" onclick="filterOpsIncidents('open',this)" class="rs-chip-btn">Aktif Saja</button></div></div>
     <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
             <thead><tr class="border-b border-[var(--rois-border)] text-[var(--rois-text-muted)]"><th class="py-2 pr-3">Title</th><th class="py-2 pr-3">Severity</th><th class="py-2 pr-3">Status</th><th class="py-2 text-right">Aksi</th></tr></thead>
             <tbody>
             @forelse($incidents as $inc)
-                <tr class="border-b border-[var(--rois-border)]">
+                <tr data-inc-row="1" class="border-b border-[var(--rois-border)]">
                     <td class="py-2 pr-3"><div class="font-semibold">{{ $inc->title }}</div><div class="text-[11px] text-[var(--rois-text-muted)]">{{ $inc->details }}</div></td>
                     <td class="py-2 pr-3"><span class="rois-badge {{ $inc->severity === 'critical' ? 'rois-badge-danger' : 'rois-badge-warn' }}">{{ $inc->severity }}</span></td>
                     <td class="py-2 pr-3"><span class="rois-badge {{ $inc->status === 'resolved' ? 'rois-badge-ok' : 'rois-badge-info' }}">{{ $inc->status }}</span></td>
@@ -122,6 +123,7 @@
 
 @push('scripts')
 <script>
+function filterOpsIncidents(mode,btn){document.querySelectorAll("[data-inc-filter]").forEach(b=>b.classList.toggle("is-active",b===btn));let vis=0;document.querySelectorAll("#ops-incidents tbody tr[data-inc-row]").forEach(tr=>{const isRes=tr.textContent.toLowerCase().includes("resolved");const hide=(mode==="open"&&isRes);tr.style.display=hide?"none":"";if(!hide)vis++;});let em=document.getElementById("opsIncEmptyFilter");if(!em){em=document.createElement("tr");em.id="opsIncEmptyFilter";em.innerHTML='<td colspan="4" class="py-8 text-center text-xs text-[var(--rs-ok)]">● Tidak ada insiden aktif — semua riwayat sebelumnya sudah resolved.</td>';document.querySelector("#ops-incidents tbody").appendChild(em);}em.style.display=vis===0?"":"none";}
 function showOpsTab(name) {
     ['incidents','backups','approvals','cron'].forEach(t => {
         document.getElementById('ops-' + t).classList.toggle('hidden', t !== name);

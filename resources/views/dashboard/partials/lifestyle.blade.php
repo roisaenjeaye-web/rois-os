@@ -1,4 +1,17 @@
 <div class="space-y-6">
+    <div class="rs-card rs-cinema-sheen relative overflow-hidden p-5">
+        <img src="/media/studio-workout.jpg" alt="" aria-hidden="true" class="rs-media-bg opacity-50">
+        <div class="rs-media-scrim"></div>
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="rs-pill rs-pill-signal rs-mono">3D ANATOMY &amp; PERFORMANCE</span>
+                <h2 class="mt-2 text-lg font-bold text-[var(--rs-ink)]">Workout &amp; Gaming Balance</h2>
+                <p class="mt-0.5 text-xs text-[var(--rs-muted)]">Klik otot pada model 3D di bawah untuk melihat target latihan &amp; riwayat sesi.</p>
+            </div>
+            <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'lifestyle']) }}" class="rs-btn-ghost px-3.5 py-2 text-xs">+ Catat Sesi</a>
+        </div>
+    </div>
+
     @php
         $woMin = (int) $lifestyleSummary['week']['workout_minutes'];
         $gmMin = (int) $lifestyleSummary['week']['gaming_minutes'];

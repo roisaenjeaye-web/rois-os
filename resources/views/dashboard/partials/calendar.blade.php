@@ -26,7 +26,7 @@
                     value="{{ $calendarIcsUrl }}"
                     class="nv-input w-40 px-2.5 py-1.5 text-xs sm:w-56"
                 >
-                <button type="button" onclick="copyIcsUrl(this)" class="nv-btn-primary px-3 py-1.5 text-xs">
+                <button type="button" onclick="copyIcsUrl(this)" class="rs-btn-ghost px-3 py-1.5 text-xs">
                     Salin URL
                 </button>
                 <a href="{{ $calendarIcsUrl }}" target="_blank" rel="noopener" class="nv-btn-ghost px-3 py-1.5 text-xs">
@@ -38,8 +38,15 @@
         @endif
     </div>
 
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs text-[var(--rs-muted)]">Klik tanggal atau seret rentang hari untuk ringkas jadwal ke WhatsApp.</p>
+        <button type="button" onclick="toggleRow('waSharePanel')" class="rs-btn-ghost px-3 py-1.5 text-xs">
+            Bagikan ke WhatsApp &amp; .ics ▾
+        </button>
+    </div>
+
     {{-- Share / Copy Jadwal WhatsApp dengan Rentang Waktu --}}
-    <div class="nv-subcard space-y-4 p-4 sm:p-5">
+    <div id="waSharePanel" class="nv-subcard hidden space-y-4 p-4 sm:p-5">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h2 class="font-display text-base font-bold text-nova-text">Salin Jadwal untuk WhatsApp (Custom Rentang Waktu)</h2>

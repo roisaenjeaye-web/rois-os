@@ -86,7 +86,7 @@
         .muscle-zone { cursor: pointer; opacity: 0.72; transition: opacity 180ms ease, filter 180ms ease; }
         .muscle-zone:hover, .muscle-zone.is-selected { opacity: 1; filter: drop-shadow(0 0 8px rgba(88,153,255,0.65)); }
     </style>
-    <link rel="stylesheet" href="/css/rois-studio.css?v=20261230w1">
+    <link rel="stylesheet" href="/css/rois-studio.css?v=20261230w3">
 </head>
 <body data-app="rois-os" id="rois-body" class="min-h-screen antialiased selection:bg-[var(--rs-signal-soft)] selection:text-[var(--rs-ink)]">
     <a href="#rois-main-content" class="rois-skip-link">Lewati ke konten utama</a>
@@ -209,7 +209,7 @@
     </script>
     <x-rois.command-palette app="rois-os" />
     <script src="/js/rois-ux.js?v=20261230w1"></script>
-    <script src="/js/rois-webgl-3d.js?v=20261230w3"></script>
+    <script src="/js/rois-webgl-3d.js?v=20261230w4"></script>
     <script src="/js/rois-canvas-3d.js?v=20261230w1"></script>
     <script src="/shared/rois-shell.js?v=20261229m4"></script>
     <script>

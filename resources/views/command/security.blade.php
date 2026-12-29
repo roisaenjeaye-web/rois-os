@@ -19,6 +19,7 @@
 </div>
 
 <div id="sec-radar" class="rois-card">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-[var(--rs-muted)]">Log Serangan Terdeteksi</span><input id="secRadarFilter" type="search" oninput="filterSecRadar(this.value)" placeholder="Filter IP, source, atau path…" class="rs-input max-w-xs py-1.5 text-xs"></div>
     <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
             <thead><tr class="border-b border-[var(--rois-border)] text-[var(--rois-text-muted)]"><th class="py-2 pr-3">IP</th><th class="py-2 pr-3">Source</th><th class="py-2 pr-3">Severity</th><th class="py-2 pr-3">Hits</th><th class="py-2 pr-3">Path / Detail</th><th class="py-2 text-right">Aksi</th></tr></thead>
@@ -137,6 +138,7 @@
 
 @push('scripts')
 <script>
+function filterSecRadar(q){const t=(q||"").toLowerCase().trim();document.querySelectorAll("#sec-radar tbody tr").forEach(tr=>{if(tr.children.length<2)return;tr.style.display=!t||tr.textContent.toLowerCase().includes(t)?"":"none";});}
 function showSecTab(name) {
     ['radar','banned','audit','fortress'].forEach(t => {
         document.getElementById('sec-' + t).classList.toggle('hidden', t !== name);
