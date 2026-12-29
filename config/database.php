@@ -91,7 +91,7 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => $mysqlSslOptions,
+            'options' => array_replace($mysqlSslOptions, [PDO::ATTR_PERSISTENT => filter_var(env('DB_PERSISTENT', true), FILTER_VALIDATE_BOOLEAN)]),
         ],
 
         'mariadb' => [
@@ -109,7 +109,7 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => $mysqlSslOptions,
+            'options' => array_replace($mysqlSslOptions, [PDO::ATTR_PERSISTENT => filter_var(env('DB_PERSISTENT', true), FILTER_VALIDATE_BOOLEAN)]),
         ],
 
         'pgsql' => [
