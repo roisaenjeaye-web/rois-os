@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261229v3">
     <link rel="stylesheet" href="/shared/rois-shell.css?v=20261229v4">
     <link rel="stylesheet" href="/shared/rois-mobile.css?v=20261229m2">
+    <link rel="stylesheet" href="/shared/rois-motion.css?v=20261229a1">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -834,5 +835,10 @@
     </script>
     <x-rois.command-palette app="rois-os" />
 <script src="/shared/rois-shell.js?v=20261229m1"></script>
+<script>
+window.toggleSidebarCollapse=window.toggleSidebarCollapse||function(){const c=document.documentElement.classList.toggle('sidebar-collapsed');try{localStorage.setItem('rois_sidebar_collapsed',c?'1':'0');}catch(e){}};
+window.toggleMobileSidebar=window.toggleMobileSidebar||function(){const sb=document.getElementById('appSidebar'),bd=document.getElementById('sidebarBackdrop');if(!sb)return;const o=!sb.classList.contains('open');sb.classList.toggle('open',o);sb.classList.toggle('is-open',o);if(bd)bd.classList.toggle('open',o);document.body.style.overflow=o?'hidden':'';};
+window.closeMobileSidebar=window.closeMobileSidebar||function(){const sb=document.getElementById('appSidebar'),bd=document.getElementById('sidebarBackdrop');if(sb){sb.classList.remove('open');sb.classList.remove('is-open');}if(bd)bd.classList.remove('open');document.body.style.overflow='';};
+</script>
 </body>
 </html>

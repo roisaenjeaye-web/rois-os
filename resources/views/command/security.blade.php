@@ -2,7 +2,7 @@
 @section('title', 'Security & Auth — ROIS-OS')
 @section('page_title', 'Security & Auth')
 
-@section('content')
+@section('cmd_content')
 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <div>
         <h1 class="m-0 text-xl font-bold">Security Radar &amp; Owner Fortress</h1>
