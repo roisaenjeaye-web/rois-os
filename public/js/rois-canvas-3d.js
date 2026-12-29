@@ -308,7 +308,30 @@
     }, { passive: true });
 
     canvas.addEventListener('click', () => {
-      if (hovered && hovered.node.url) window.location.href = hovered.node.url;
+      if (!hovered) return;
+      const n = hovered.node;
+      const tel = window.__roisCmdTelemetry || {};
+      if (typeof window.roisOpenDrawer === 'function') {
+        const cpu = typeof tel.cpu === 'number' ? tel.cpu.toFixed(1) + '%' : '-';
+        const ram = typeof tel.ram === 'number' ? tel.ram.toFixed(1) + '%' : '-';
+        const rx = typeof tel.rx === 'number' ? tel.rx + ' KB/s' : '-';
+        window.roisOpenDrawer('Node Inspector · ' + n.label, `
+          <div class="space-y-4">
+            <div class="rounded-xl border border-[var(--rs-border)] bg-[var(--rs-surface-2)] p-4">
+              <div class="flex items-center justify-between"><span class="text-sm font-bold">${n.label}</span><span class="rs-pill rs-pill-ok">● Online</span></div>
+              <p class="mt-1 text-xs text-[var(--rs-muted)]">${n.sub}</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-lg border border-[var(--rs-border)] bg-[var(--rs-surface-2)] p-2.5"><div class="text-[10px] text-[var(--rs-subtle)]">HOST CPU</div><div class="rs-mono mt-0.5 text-sm font-bold">${cpu}</div></div>
+              <div class="rounded-lg border border-[var(--rs-border)] bg-[var(--rs-surface-2)] p-2.5"><div class="text-[10px] text-[var(--rs-subtle)]">HOST RAM</div><div class="rs-mono mt-0.5 text-sm font-bold">${ram}</div></div>
+              <div class="rounded-lg border border-[var(--rs-border)] bg-[var(--rs-surface-2)] p-2.5"><div class="text-[10px] text-[var(--rs-subtle)]">NET RX</div><div class="rs-mono mt-0.5 text-sm font-bold">${rx}</div></div>
+            </div>
+            <a href="${n.url}" class="rs-btn-primary w-full py-2.5 text-xs">Buka Modul ${n.label} →</a>
+          </div>
+        `);
+      } else if (n.url) {
+        window.location.href = n.url;
+      }
     });
 
     return function draw(t) {

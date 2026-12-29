@@ -167,3 +167,28 @@
     }
   });
 })();
+
+// Tactile 3D Perspective Tilt Physics for .rs-tilt visual cards (desktop pointer, reduced-motion safe)
+(function initTiltCards() {
+  const canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!canHover || reduced) return;
+
+  document.addEventListener('pointermove', (e) => {
+    const el = e.target instanceof Element ? e.target.closest('.rs-tilt') : null;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+    const ny = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+    const rx = (-ny * 6).toFixed(2);
+    const ry = (nx * 6).toFixed(2);
+    el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+  }, { passive: true });
+
+  document.addEventListener('pointerout', (e) => {
+    const el = e.target instanceof Element ? e.target.closest('.rs-tilt') : null;
+    if (!el) return;
+    if (e.relatedTarget && el.contains(e.relatedTarget)) return;
+    el.style.transform = '';
+  });
+})();

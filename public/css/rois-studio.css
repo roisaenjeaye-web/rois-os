@@ -654,3 +654,150 @@ html:not(.dark) .rs-canvas-stage {
   .rs-enter, .rs-skeleton, .rois-skeleton { animation: none !important; }
   * { transition-duration: 0.01ms !important; }
 }
+
+/* === STUDIO VISUAL RICHNESS LAYER: Ambient Cinema, 3D Tilt & Media Cards === */
+@keyframes rsCinemaDrift {
+  0%   { transform: scale(1.03) translate3d(0, 0, 0); }
+  50%  { transform: scale(1.09) translate3d(-1.4%, -1.0%, 0); }
+  100% { transform: scale(1.03) translate3d(0, 0, 0); }
+}
+@keyframes rsLightSweep {
+  0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  35%  { opacity: 0.24; }
+  65%  { opacity: 0.24; }
+  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+@keyframes rsRadarSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.rs-media-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  animation: rsCinemaDrift 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.rs-media-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--rs-surface-1) 0%, rgba(17,19,24,0.86) 44%, rgba(17,19,24,0.28) 100%);
+}
+html:not(.dark) .rs-media-scrim {
+  background: linear-gradient(90deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.84) 50%, rgba(255,255,255,0.24) 100%);
+}
+
+.rs-cinema-sheen::before {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 45%;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.09), transparent);
+  animation: rsLightSweep 11s ease-in-out infinite;
+}
+
+/* Tactile 3D Perspective Tilt Cards */
+.rs-tilt {
+  transform-style: preserve-3d;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease, box-shadow 240ms ease !important;
+  will-change: transform;
+}
+
+/* Interactive 3D Shape / Mood Pills */
+.rs-chip-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  border: 1px solid var(--rs-border);
+  background: rgba(10, 11, 14, 0.55);
+  backdrop-filter: blur(10px);
+}
+html:not(.dark) .rs-chip-group {
+  background: rgba(255, 255, 255, 0.78);
+}
+.rs-chip-btn {
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--rs-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.rs-chip-btn:hover { color: var(--rs-ink); }
+.rs-chip-btn.is-active {
+  background: var(--rs-cta-bg);
+  color: var(--rs-cta-ink);
+}
+
+/* Showcase Media Cards */
+.rs-showcase-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--rs-border);
+  background: var(--rs-surface-1);
+  min-height: 148px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px;
+  text-decoration: none;
+  color: #f4f6fa;
+}
+.rs-showcase-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.62;
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 320ms ease;
+}
+.rs-showcase-card:hover img {
+  transform: scale(1.07);
+  opacity: 0.82;
+}
+.rs-showcase-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10,11,14,0.12) 0%, rgba(10,11,14,0.88) 100%);
+  pointer-events: none;
+}
+.rs-showcase-content { position: relative; z-index: 2; }
+
+/* Subtle Animated Security Radar Ring */
+.rs-radar-dot {
+  position: relative;
+  width: 16px; height: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--rs-ok-border);
+  background: var(--rs-ok-soft);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.rs-radar-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, transparent 0deg, var(--rs-ok) 75deg, transparent 85deg);
+  animation: rsRadarSpin 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-media-bg, .rs-cinema-sheen::before, .rs-radar-dot::after { animation: none !important; }
+  .rs-tilt { transform: none !important; }
+}

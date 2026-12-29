@@ -16,8 +16,10 @@
 
     {{-- Row 1: Editorial Studio Hero + Living 3D Focus Orb & Pomodoro --}}
     <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div class="rs-card rs-spotlight rs-enter rs-d1 flex flex-col justify-between gap-6 p-6 lg:col-span-7">
-            <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <div class="rs-card rs-spotlight rs-cinema-sheen rs-enter rs-d1 relative flex flex-col justify-between gap-6 overflow-hidden p-6 lg:col-span-7">
+            <img src="/media/studio-personal.jpg" alt="" aria-hidden="true" class="rs-media-bg opacity-55 dark:opacity-60">
+            <div class="rs-media-scrim"></div>
+            <div class="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div class="min-w-0 flex-1 space-y-2.5">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="rs-pill rs-pill-ok rs-mono">{{ $engagement['streak_days'] }}h streak</span>
@@ -53,7 +55,7 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rs-border)] pt-4">
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rs-border)] pt-4">
                 <span class="text-xs text-[var(--rs-muted)]">Konsistensi 14 hari terakhir</span>
                 <div class="flex items-center gap-1.5" aria-label="Aktivitas 14 hari terakhir">
                     @foreach ($engagement['heatmap_14d'] as $cell)
@@ -72,9 +74,17 @@
             </div>
         </div>
 
-        <div class="rs-card rs-spotlight rs-enter rs-d2 grid grid-cols-1 items-center gap-4 p-5 sm:grid-cols-12 lg:col-span-5">
-            <div class="rs-canvas-stage h-40 w-full sm:col-span-5 sm:h-full sm:min-h-[176px]">
-                <canvas data-rois-3d="focus-orb" aria-label="Orb Fokus 3D interaktif"></canvas>
+        <div data-3d-scope class="rs-card rs-spotlight rs-enter rs-d2 grid grid-cols-1 items-center gap-4 p-5 sm:grid-cols-12 lg:col-span-5">
+            <div class="flex flex-col gap-2 sm:col-span-5">
+                <div class="rs-canvas-stage relative h-40 w-full sm:h-[162px]">
+                    <canvas id="focusWebgl3d" data-rois-webgl data-shape="toroid" data-mood="calm" aria-label="Model 3D Fokus WebGL interaktif, geser untuk memutar 360 derajat"></canvas>
+                    <span class="pointer-events-none absolute bottom-1.5 left-2 rs-mono text-[9.5px] text-[var(--rs-subtle)]">3D · Drag</span>
+                </div>
+                <div class="rs-chip-group w-full justify-between" role="group" aria-label="Ganti bentuk model 3D">
+                    <button type="button" data-3d-shape="toroid" data-3d-target="focusWebgl3d" class="rs-chip-btn is-active flex-1">Toroid</button>
+                    <button type="button" data-3d-shape="crystal" data-3d-target="focusWebgl3d" class="rs-chip-btn flex-1">Crystal</button>
+                    <button type="button" data-3d-shape="liquid" data-3d-target="focusWebgl3d" class="rs-chip-btn flex-1">Liquid</button>
+                </div>
             </div>
             <div class="flex flex-col justify-between gap-3 sm:col-span-7">
                 <div class="flex items-center justify-between gap-2">
@@ -125,6 +135,47 @@
             <div class="flex items-center justify-between text-xs text-[var(--rs-muted)]"><span>Hari Ini &amp; Bisnis</span><span class="rs-mono text-[11px] text-[var(--rs-brass)]">{{ $kingdomSummary['open_count'] }} KJ</span></div>
             <p class="rs-mono mt-2 text-2xl font-bold text-[var(--rs-ink)]">{{ $todayStats['classes_today'] }} <span class="text-sm font-medium text-[var(--rs-muted)]">kelas</span> · {{ $todayStats['betta_due_today'] }} <span class="text-sm font-medium text-[var(--rs-muted)]">tank</span></p>
             <p class="rs-mono mt-1.5 text-[11px] text-[var(--rs-subtle)]">Omzet KJ bln Rp {{ number_format($kingdomSummary['month_amount'], 0, ',', '.') }}</p>
+        </a>
+    </section>
+
+    {{-- Interactive 3D-Tilt Visual Studio Showcase --}}
+    <section class="rs-enter rs-d3 grid grid-cols-1 gap-4 md:grid-cols-3" aria-label="Interactive Studios">
+        <a href="{{ route('dashboard', ['tab' => 'trades']) }}" class="rs-showcase-card rs-tilt group">
+            <img src="/media/studio-trading.jpg" alt="Studio Trading XAUUSD Gold" loading="lazy">
+            <div class="rs-showcase-content">
+                <div class="flex items-center justify-between">
+                    <span class="rs-mono rounded-full border border-white/15 bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-amber-200 backdrop-blur">XAU/USD · {{ $tradeSummary['month']['win_rate'] }}% WR</span>
+                    <span class="text-xs text-white/60 transition group-hover:translate-x-0.5 group-hover:text-white">→</span>
+                </div>
+                <p class="mt-2 text-sm font-bold text-white">Trading Desk &amp; Jurnal</p>
+                <p class="text-[11px] text-slate-300/85">PnL bln {{ $tradeSummary['month']['pnl'] >= 0 ? '+' : '' }}{{ number_format($tradeSummary['month']['pnl'], 2, '.', ',') }} · {{ $tradeSummary['total_count'] }} entry</p>
+            </div>
+        </a>
+
+        <a href="{{ route('dashboard', ['tab' => 'lifestyle']) }}" class="rs-showcase-card rs-tilt group">
+            <img src="/media/studio-workout.jpg" alt="Studio 3D Muscle Workout" loading="lazy">
+            <div class="rs-showcase-content">
+                <div class="flex items-center justify-between">
+                    <span class="rs-mono rounded-full border border-white/15 bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-sky-200 backdrop-blur">3D MUSCLE · {{ $lifestyleSummary['week']['workout_sessions'] }}x/7h</span>
+                    <span class="text-xs text-white/60 transition group-hover:translate-x-0.5 group-hover:text-white">→</span>
+                </div>
+                <p class="mt-2 text-sm font-bold text-white">3D Muscle &amp; Workout Studio</p>
+                <p class="text-[11px] text-slate-300/85">{{ $lifestyleSummary['week']['workout_minutes'] }}m latihan · {{ $lifestyleSummary['week']['gaming_minutes'] }}m gaming minggu ini</p>
+            </div>
+        </a>
+
+        <a href="{{ route('dashboard', ['tab' => 'betta']) }}" class="rs-showcase-card rs-tilt group">
+            <img src="/media/studio-betta.jpg" alt="Studio Aquarium Cupang Interaktif" loading="lazy">
+            <div class="rs-showcase-content">
+                <div class="flex items-center justify-between">
+                    <span class="rs-mono rounded-full border border-white/15 bg-black/50 px-2 py-0.5 text-[10px] font-semibold {{ $todayStats['betta_due_today'] > 0 ? 'text-amber-300' : 'text-emerald-300' }} backdrop-blur">
+                        {{ $todayStats['betta_due_today'] > 0 ? $todayStats['betta_due_today'] . ' TANK PERLU RAWAT' : 'AQUARIUM AMAN' }}
+                    </span>
+                    <span class="text-xs text-white/60 transition group-hover:translate-x-0.5 group-hover:text-white">→</span>
+                </div>
+                <p class="mt-2 text-sm font-bold text-white">Interactive Betta Aquarium</p>
+                <p class="text-[11px] text-slate-300/85">Tap kaca untuk riak air &amp; cek jadwal rawat harian</p>
+            </div>
         </a>
     </section>
 

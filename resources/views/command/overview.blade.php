@@ -22,9 +22,11 @@
             <span class="rs-pill rs-pill-ok rs-mono">● 5 Nodes Online</span>
         </div>
 
-        <div class="rs-canvas-stage overflow-hidden">
-            <div class="h-[200px] w-full sm:h-[235px]">
-                <canvas data-rois-3d="infra-constellation" aria-label="Visualisasi 3D topologi infrastruktur VPS interaktif"></canvas>
+        <div class="rs-canvas-stage rs-cinema-sheen relative overflow-hidden">
+            <div class="relative h-[210px] w-full sm:h-[245px]">
+                <img src="/media/studio-command.jpg" alt="" aria-hidden="true" class="rs-media-bg opacity-30 dark:opacity-35">
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--rs-surface-1)]/85 via-transparent to-[var(--rs-surface-1)]/45"></div>
+                <canvas data-rois-3d="infra-constellation" class="relative z-10" aria-label="Visualisasi 3D topologi infrastruktur VPS interaktif"></canvas>
             </div>
             <div data-topo-hud class="border-t border-[var(--rs-border)] bg-[var(--rs-surface-2)]/70 px-3.5 py-2 truncate rs-mono text-[11px] text-[var(--rs-muted)]">
                 5 node aktif · arahkan kursor atau klik node untuk membuka modul terkait
@@ -85,7 +87,7 @@
 
         <section class="rs-card p-5 lg:col-span-5">
             <div class="mb-3 flex items-center justify-between">
-                <h2 class="m-0 text-sm font-bold text-[var(--rs-ink)]">Radar Keamanan &amp; Auth</h2>
+                <div class="flex items-center gap-2"><span class="rs-radar-dot" aria-hidden="true"></span><h2 class="m-0 text-sm font-bold text-[var(--rs-ink)]">Radar Keamanan &amp; Auth</h2></div>
                 <a href="{{ route('command.security') }}" class="text-xs font-medium text-[var(--rs-muted)] no-underline hover:text-[var(--rs-ink)]">Detail →</a>
             </div>
             <div class="flex max-h-[240px] flex-col gap-2 overflow-y-auto pr-1">

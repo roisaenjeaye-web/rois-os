@@ -2,7 +2,7 @@
 {{-- Interactive Animated Rimless Betta Aquarium --}}
     @php $dueBettaCount = (int) ($todayStats['betta_due_today'] ?? 0); $aqClean = $dueBettaCount === 0; @endphp
     <div id="bettaAquariumStage" onclick="bettaTapRipple(event,this)" class="relative cursor-pointer overflow-hidden rounded-2xl border p-5 transition {{ $aqClean ? 'border-emerald-500/30 bg-gradient-to-b from-[#071b24] via-[#09242d] to-[#07131a]' : 'border-amber-500/35 bg-gradient-to-b from-[#1f190c] via-[#261e0f] to-[#12100a]' }}" style="min-height:178px;">
-        <div class="relative z-10 flex flex-wrap items-start justify-between gap-2">
+        <img src="/media/studio-betta.jpg" alt="" aria-hidden="true" class="rs-media-bg opacity-55"><div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a0b0e]/85 via-[#0a0b0e]/45 to-transparent"></div><div class="relative z-10 flex flex-wrap items-start justify-between gap-2">
             <div>
                 <span class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider {{ $aqClean ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300' : 'border-amber-400/40 bg-amber-500/15 text-amber-300' }}">
                     {{ $aqClean ? '● Air Jernih & Aman' : '● ' . $dueBettaCount . ' Tank Perlu Dirawat' }}
@@ -12,26 +12,12 @@
             </div>
             <span class="rounded-xl border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-white">Tap Kaca</span>
         </div>
-        <svg viewBox="0 0 600 110" class="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full" preserveAspectRatio="xMidYMax slice">
-            <g class="aq-plant" fill="none" stroke="{{ $aqClean ? '#10b981' : '#84cc16' }}" stroke-width="5" stroke-linecap="round" opacity="0.5">
-                <path d="M40 110 Q32 76 48 44"/><path d="M64 110 Q74 72 56 36"/>
-                <path d="M530 110 Q522 76 540 42"/><path d="M558 110 Q568 74 548 38"/>
+        <svg viewBox="0 0 600 110" class="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-28 w-full" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="rgba(186,230,253,0.45)">
+                <circle class="aq-bubble" cx="95" cy="106" r="2.2"/><circle class="aq-bubble" cx="240" cy="102" r="1.8" style="animation-delay:1.1s"/>
+                <circle class="aq-bubble" cx="420" cy="104" r="2.5" style="animation-delay:0.6s"/><circle class="aq-bubble" cx="510" cy="107" r="1.6" style="animation-delay:1.8s"/>
             </g>
-            <g fill="#a5f3fc">
-                <circle class="aq-bubble" cx="95" cy="108" r="3" style="animation-delay:0s"/>
-                <circle class="aq-bubble" cx="115" cy="108" r="2" style="animation-delay:1.4s"/>
-                <circle class="aq-bubble" cx="485" cy="108" r="3.5" style="animation-delay:0.8s"/>
-                <circle class="aq-bubble" cx="505" cy="108" r="2.2" style="animation-delay:2.1s"/>
-            </g>
-            <g transform="translate(235,34)"><g class="betta-fish-anim">
-                <path class="betta-tail-anim" d="M36 22 Q72 2 84 22 Q76 46 36 32 Z" fill="url(#bTail)" opacity="0.9"/>
-                <defs><linearGradient id="bTail" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
-                <ellipse cx="26" cy="26" rx="18" ry="10" fill="#4f46e5"/>
-                <path d="M18 18 Q28 4 42 16" fill="#818cf8" opacity="0.85"/>
-                <path d="M18 34 Q28 46 40 34" fill="#ec4899" opacity="0.75"/>
-                <circle cx="14" cy="24" r="2" fill="#ffffff"/><circle cx="13.5" cy="24" r="1" fill="#09090b"/>
-            </g>
-                </g></svg>
+        </svg>
     </div>
     <script>
     window.bettaTapRipple = function(e, el) {
