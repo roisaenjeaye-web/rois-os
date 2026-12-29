@@ -42,6 +42,24 @@
     </svg>
 </div>
 
+@if(!empty($rokSummary))
+<div id="cmdRokSnapshot" class="rois-card mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+            <h2 class="m-0 text-sm font-bold">Ringkasan Bisnis RoK Joki (Eco Snapshot)</h2>
+            <p class="m-0 text-[11px] text-[var(--rois-text-muted)]">Sinkron live 30s dari database <code>rok-db</code></p>
+        </div>
+        <form method="POST" action="{{ route('sso.launch', 'rok-db') }}" class="m-0">@csrf<button type="submit" class="rois-btn rois-btn-sm">Buka RoK Joki →</button></form>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--bg3)] p-3"><div class="text-[10px] uppercase tracking-wider text-[var(--text3)]">Kingdoms</div><div class="text-xl font-bold rois-num mt-0.5">{{ $rokSummary['kingdoms'] }}</div></div>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--bg3)] p-3"><div class="text-[10px] uppercase tracking-wider text-[var(--text3)]">Akun Aman</div><div class="text-xl font-bold rois-num mt-0.5 text-nova-green">{{ $rokSummary['accounts_aman'] }}</div></div>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--bg3)] p-3"><div class="text-[10px] uppercase tracking-wider text-[var(--text3)]">Karakter Aktif</div><div class="text-xl font-bold rois-num mt-0.5">{{ $rokSummary['chars_aktif'] }}</div></div>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--bg3)] p-3"><div class="text-[10px] uppercase tracking-wider text-[var(--text3)]">Order Pending</div><div class="text-xl font-bold rois-num mt-0.5 {{ $rokSummary['pending_orders'] > 0 ? 'text-amber-400' : '' }}">{{ $rokSummary['pending_orders'] }}</div></div>
+    </div>
+</div>
+@endif
+
 {{-- Row 1: 4 KPI Cards --}}
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
     <div class="rois-card">

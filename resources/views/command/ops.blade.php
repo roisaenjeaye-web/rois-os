@@ -8,7 +8,7 @@
         <h1 class="m-0 text-xl font-bold">Operations, DR &amp; Approvals</h1>
         <p class="m-0 mt-0.5 text-xs text-[var(--rois-text-muted)]">Insiden aktif, verifikasi backup checksum, antrean approval &amp; riwayat cron.</p>
     </div>
-    <button type="button" onclick="runBackupNow()" class="rois-btn rois-btn-primary rois-btn-sm">↻ Run Backup Now (Sudo)</button>
+    <div class="flex flex-wrap gap-2"><a href="{{ route('command.api.export-json') }}" class="rois-btn rois-btn-sm">↓ Export JSON</a><button type="button" onclick="runBackupNow()" class="rois-btn rois-btn-primary rois-btn-sm">↻ Run Backup Now (Sudo)</button></div>
 </div>
 
 <div class="flex flex-wrap gap-1.5 mb-4">

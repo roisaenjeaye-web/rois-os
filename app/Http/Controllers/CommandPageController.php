@@ -1,10 +1,14 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Services\ControlPlane\RoisAgentClient;
 use App\Services\Security\OwnerSecurityService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 use Throwable;
 
@@ -36,9 +40,34 @@ class CommandPageController extends Controller
             }
         } catch (Throwable) {}
 
+        // Integrated Eco Hub RoK Business Snapshot (30s cached, graceful fallback)
+        $rokSummary = Cache::remember('cmd_rok_summary_v1', 30, function () {
+            $secret = trim((string) (config('services.rok.internal_secret') ?: env('BOT_CRON_SECRET', '')));
+            if ($secret === '') {
+                return null;
+            }
+            try {
+                $res = Http::withHeaders(['X-Bot-Secret' => $secret])
+                    ->connectTimeout(0.6)
+                    ->timeout(1.2)
+                    ->get('http://127.0.0.1:18081/api/internal/rok-summary');
+                if ($res->successful() && ($res->json('ok') === true)) {
+                    $d = $res->json();
+                    return [
+                        'kingdoms' => count((array) ($d['kingdoms'] ?? [])),
+                        'accounts_aman' => (int) ($d['accounts_aman'] ?? 0),
+                        'chars_aktif' => (int) ($d['chars_aktif'] ?? 0),
+                        'pending_orders' => count((array) ($d['pending_orders'] ?? [])),
+                    ];
+                }
+            } catch (Throwable) {}
+
+            return null;
+        });
+
         return view('command.overview', compact(
             'latestMetrics', 'security24h', 'activeBans', 'services', 'servicesUp',
-            'ai', 'recentSecurity', 'recentAuth', 'metricHistory'
+            'ai', 'recentSecurity', 'recentAuth', 'metricHistory', 'rokSummary'
         ));
     }
 
@@ -47,6 +76,7 @@ class CommandPageController extends Controller
         $snapshot = null;
         try { $snapshot = $agent->snapshot(); } catch (Throwable) {}
         $node = DB::table('sys_nodes')->orderByDesc('last_seen_at')->first();
+
         return view('command.vps', compact('snapshot', 'node'));
     }
 
@@ -78,6 +108,48 @@ class CommandPageController extends Controller
         $services = DB::table('sys_service_checks as s')
             ->whereIn('s.id', fn ($q) => $q->selectRaw('MAX(id)')->from('sys_service_checks')->groupBy('service_name'))
             ->get();
+
         return view('command.ops', compact('incidents', 'backups', 'approvals', 'cronRuns', 'services'));
+    }
+
+    public function developer(): View
+    {
+        return view('command.developer');
+    }
+
+    public function openapi(): JsonResponse
+    {
+        return response()->json([
+            'openapi' => '3.0.3',
+            'info' => [
+                'title' => 'ROIS-OS Unified Ecosystem API',
+                'version' => '3.2.0',
+                'description' => 'Dokumentasi terpusat API rois-os, rok-db (terisolasi), dan 9Router internal gateway.',
+            ],
+            'paths' => [
+                '/api/health' => ['get' => ['summary' => 'Health check publik minimal (rois-os & rok-db)']],
+                '/command/api/overview' => ['get' => ['summary' => 'Ringkasan telemetri real-time (Owner Auth)']],
+                '/command/api/docker/logs' => ['get' => ['summary' => 'Log container Docker (Owner Auth)']],
+                '/command/api/openapi.json' => ['get' => ['summary' => 'Spesifikasi OpenAPI 3.0.3 (Owner Auth)']],
+                '/command/api/export-json' => ['get' => ['summary' => 'Ekspor JSON portabilitas data rois-os (Owner Auth)']],
+                '/api/calendar.ics' => ['get' => ['summary' => 'Feed kalender ICS bertoken']],
+                '/api/telegram/webhook' => ['post' => ['summary' => 'Webhook bot Telegram owner']],
+            ],
+        ]);
+    }
+
+    public function exportJson(): JsonResponse
+    {
+        $tables = ['tasks', 'schedules', 'class_schedules', 'cashflows', 'trade_logs', 'goals', 'notes', 'lifestyle_logs', 'betta_schedules', 'kingdom_orders', 'attendances'];
+        $payload = ['exported_at' => now('Asia/Jakarta')->toIso8601String(), 'service' => 'rois-os'];
+        foreach ($tables as $t) {
+            if (\Illuminate\Support\Facades\Schema::hasTable($t)) {
+                $payload[$t] = DB::table($t)->get();
+            }
+        }
+
+        return response()->json($payload, 200, [
+            'Content-Disposition' => 'attachment; filename="rois-os-export-'.now('Asia/Jakarta')->format('Ymd-His').'.json"',
+        ]);
     }
 }
