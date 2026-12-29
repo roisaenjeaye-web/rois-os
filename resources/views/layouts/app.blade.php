@@ -30,6 +30,7 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261229v3">
     <link rel="stylesheet" href="/shared/rois-shell.css?v=20261229v4">
+    <link rel="stylesheet" href="/shared/rois-mobile.css?v=20261229m2">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -615,7 +616,7 @@
     </style>
     <link rel="stylesheet" href="/css/rois-design-system.css?v=20261228v2">
 </head>
-<body id="rois-body" class="min-h-screen antialiased selection:bg-nova-sky/25 selection:text-nova-text">
+<body data-app="rois-os" id="rois-body" class="min-h-screen antialiased selection:bg-nova-sky/25 selection:text-nova-text">
     <a href="#rois-main-content" class="rois-skip-link">Lewati ke konten utama</a>
     @php
         $ephemeralDatabase = config('database.default') === 'sqlite'
@@ -832,6 +833,6 @@
         });
     </script>
     <x-rois.command-palette app="rois-os" />
-<script src="/shared/rois-shell.js?v=20261229v3"></script>
+<script src="/shared/rois-shell.js?v=20261229m1"></script>
 </body>
 </html>

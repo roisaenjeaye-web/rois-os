@@ -336,7 +336,7 @@
 
                 {{-- Top Quick Actions --}}
                 <div class="flex shrink-0 items-center gap-2">
-                    <span class="hidden items-center gap-2 rounded-full border border-nova-border bg-nova-bg2/90 px-3 py-1.5 text-[11px] text-nova-text2 xl:inline-flex">
+                    <span class="nv-header-date-pill hidden md:flex items-center gap-2 rounded-full border border-nova-border bg-nova-bg2/90 px-3 py-1.5 text-[11px] text-nova-text2 xl:inline-flex">
                         <span class="h-1.5 w-1.5 rounded-full bg-nova-green"></span>
                         <span>{{ $todayStats['today_label'] }} &bull; {{ $now->format('H:i') }} WIB</span>
                         <span class="text-nova-border2">|</span>
@@ -461,57 +461,7 @@
     </div>
 </div>
 
-{{-- Mobile Floating Bottom Dock --}}
-<div class="mobile-dock fixed bottom-3 left-3 right-3 z-40 rounded-2xl px-2 py-1.5 lg:hidden">
-    <div class="grid grid-cols-5 items-center text-center">
-        <a href="{{ route('dashboard', ['tab' => 'overview']) }}"
-           class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-medium transition {{ $activeTab === 'overview' ? 'bg-nova-sky4 text-nova-sky2' : 'text-nova-text2' }}">
-            <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="9" rx="1.5" />
-                <rect x="14" y="3" width="7" height="5" rx="1.5" />
-                <rect x="14" y="12" width="7" height="9" rx="1.5" />
-                <rect x="3" y="16" width="7" height="5" rx="1.5" />
-            </svg>
-            <span>Overview</span>
-        </a>
 
-        <a href="{{ route('dashboard', ['tab' => 'tasks']) }}"
-           class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-medium transition {{ $activeTab === 'tasks' ? 'bg-nova-sky4 text-nova-sky2' : 'text-nova-text2' }}">
-            <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 11l3 3L22 4" />
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-            </svg>
-            <span>Tugas</span>
-        </a>
-
-        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => $pageMeta['input_section']]) }}"
-           class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-nova-sky2/40 bg-nova-sky text-nova-accent shadow-lg shadow-nova-sky/30 transition hover:scale-105"
-           aria-label="Input Data Baru">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-        </a>
-
-        <a href="{{ route('dashboard', ['tab' => 'cashflows']) }}"
-           class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-medium transition {{ $activeTab === 'cashflows' ? 'bg-nova-sky4 text-nova-sky2' : 'text-nova-text2' }}">
-            <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
-                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
-            </svg>
-            <span>Cashflow</span>
-        </a>
-
-        <button type="button" onclick="toggleMobileSidebar()"
-                class="flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-medium text-nova-text2 transition hover:text-nova-text">
-            <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="4" y1="6" x2="20" y2="6" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <line x1="4" y1="18" x2="20" y2="18" />
-            </svg>
-            <span>Menu</span>
-        </button>
-    </div>
 </div>
 
     </div>

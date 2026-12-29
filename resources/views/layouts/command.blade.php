@@ -23,6 +23,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261229v3">
     <link rel="stylesheet" href="/shared/rois-shell.css?v=20261229v4">
+    <link rel="stylesheet" href="/shared/rois-mobile.css?v=20261229m2">
     @stack('head-scripts')
 </head>
 <body class="rois-shell-body" data-app="rois-os">
@@ -113,7 +114,7 @@
 <x-rois.command-palette app="rois-os" />
 <div id="roisToast" class="rois-toast"></div>
 
-<script src="/shared/rois-shell.js?v=20261229v3"></script>
+<script src="/shared/rois-shell.js?v=20261229m1"></script>
 <script>
 const ROIS_CSRF = document.querySelector('meta[name="csrf-token"]')?.content || '';
 function roisOpenDrawer(title, html) {
