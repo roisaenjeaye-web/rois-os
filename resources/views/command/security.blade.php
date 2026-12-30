@@ -19,6 +19,7 @@
 </div>
 
 <div id="sec-radar" class="rois-card">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-[var(--rs-muted)]">Log Serangan Terdeteksi</span><input id="secRadarFilter" type="search" oninput="filterSecRadar(this.value)" placeholder="Filter IP, source, atau path…" class="rs-input max-w-xs py-1.5 text-xs"></div>
     <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
             <thead><tr class="border-b border-[var(--rois-border)] text-[var(--rois-text-muted)]"><th class="py-2 pr-3">IP</th><th class="py-2 pr-3">Source</th><th class="py-2 pr-3">Severity</th><th class="py-2 pr-3">Hits</th><th class="py-2 pr-3">Path / Detail</th><th class="py-2 text-right">Aksi</th></tr></thead>
@@ -137,6 +138,7 @@
 
 @push('scripts')
 <script>
+function filterSecRadar(q){const t=(q||"").toLowerCase().trim();document.querySelectorAll("#sec-radar tbody tr").forEach(tr=>{if(tr.children.length<2)return;tr.style.display=!t||tr.textContent.toLowerCase().includes(t)?"":"none";});}
 function showSecTab(name) {
     ['radar','banned','audit','fortress'].forEach(t => {
         document.getElementById('sec-' + t).classList.toggle('hidden', t !== name);
@@ -184,9 +186,10 @@ async function confirm2fa() {
     roisOpenDrawer('Simpan 8 Recovery Codes', `<p class="text-xs text-[var(--rois-warn-text)] mb-2">Simpan sekarang! Kode ini hanya tampil sekali:</p><pre class="rois-mono text-xs p-3 rounded-lg" style="background:var(--rois-bg);">${(d.recovery_codes||[]).join('\n')}</pre><button type="button" onclick="location.reload()" class="rois-btn rois-btn-primary w-full mt-3">Sudah Disimpan</button>`);
 }
 async function disable2fa() {
-    if (!confirm('Nonaktifkan 2FA?')) return;
+    openConfirmDialog('Nonaktifkan proteksi TOTP 2FA pada akun Owner?', async () => {
     const r = await roisFetch('/security/2fa/disable', { method: 'POST' });
     if (r.ok) { roisToast('2FA dinonaktifkan', 'ok'); setTimeout(()=>location.reload(), 600); }
+    }, 'Nonaktifkan 2FA');
 }
 async function revokeOne(id) {
     const r = await roisFetch(`/security/sessions/revoke/${encodeURIComponent(id)}`, { method: 'DELETE' });

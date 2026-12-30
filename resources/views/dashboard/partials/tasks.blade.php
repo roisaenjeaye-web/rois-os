@@ -4,13 +4,13 @@
             <h2 class="font-display text-base font-bold text-nova-text">Tugas, Janji &amp; Jadwal Urgent ({{ $tasks->where('status', 'pending')->count() }} Pending)</h2>
             <p class="text-xs text-nova-text2">Pengingat berjenjang H-30 s/d D-30 otomatis aktif (jadwal kuliah dikecualikan)</p>
         </div>
-        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'tasks']) }}" class="nv-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
+        <button type="button" onclick="openQuickCapture('task')" class="rs-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
             <span>Tambah Tugas / Janji</span>
-        </a>
+        </button>
     </div>
 
     {{-- Interactive Category & Status Filter Pills --}}

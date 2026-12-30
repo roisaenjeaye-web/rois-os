@@ -1,5 +1,5 @@
 <div class="space-y-6">
-{{-- Interactive 3D Holographic Wealth Card --}}
+{{-- Interactive WebGL 3D Wealth Vault Studio --}}
     @php
         $cfBal = (float) ($cashflowSummary['balance']['net'] ?? 0);
         $cf30 = $cashflowAnalytics['series']['30d'] ?? ($cashflowSummary['month'] ?? []);
@@ -7,33 +7,27 @@
         $cfOut = (float) ($cf30['total_expense'] ?? $cf30['expense'] ?? 0);
         $cfShield = ($budgetUsage['daily']['level'] ?? 'safe');
     @endphp
-    <div class="workout-3d-stage">
-        <div id="holoWealthCard" onmousemove="roisTiltCard(event,this)" onmouseleave="this.style.transform=''" class="holo-card-3d rounded-2xl border border-indigo-400/30 bg-gradient-to-br from-[#161731] via-[#111827] to-[#0b2321] p-5 shadow-xl">
-            <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-indigo-300">
-                        <span>◈ ROIS Wealth Vault</span>
-                        <span class="rounded-full border px-2 py-0.5 text-[10px] {{ $cfShield === 'exceeded' ? 'border-red-400/40 bg-red-500/15 text-red-300' : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300' }}">
-                            {{ $cfShield === 'exceeded' ? 'Over Limit' : 'Shield Aman' }}
-                        </span>
-                    </div>
-                    <p class="font-display mt-2 text-3xl font-extrabold tracking-tight text-white">Rp {{ number_format($cfBal, 0, ',', '.') }}</p>
-                    <p class="mt-1 text-xs text-slate-300/80">30H Masuk: <strong class="text-emerald-300">+Rp {{ number_format($cfIn, 0, ',', '.') }}</strong> &bull; Keluar: <strong class="text-rose-300">-Rp {{ number_format($cfOut, 0, ',', '.') }}</strong></p>
+    <div data-3d-scope class="rs-card rs-cinema-sheen rs-tilt relative overflow-hidden p-5 sm:p-6">
+        <img src="/media/studio-personal.jpg" alt="" aria-hidden="true" class="rs-media-bg opacity-45">
+        <div class="rs-media-scrim"></div>
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="rs-mono text-[11px] font-semibold tracking-wider text-[var(--rs-muted)]">WEALTH VAULT</span>
+                    <span class="rs-pill {{ $cfShield === 'exceeded' ? 'rs-pill-danger' : 'rs-pill-ok' }}">
+                        {{ $cfShield === 'exceeded' ? 'Over Limit' : 'Shield Aman' }}
+                    </span>
                 </div>
-                <div class="hidden sm:flex h-14 w-20 items-center justify-center rounded-xl border border-white/15 bg-white/5 font-mono text-xs font-bold tracking-widest text-indigo-200 backdrop-blur">
-                    3D • LIVE
+                <p class="rs-mono mt-2 text-3xl font-bold tracking-tight text-[var(--rs-ink)]">Rp {{ number_format($cfBal, 0, ',', '.') }}</p>
+                <p class="rs-mono mt-1.5 text-xs text-[var(--rs-muted)]">30H Masuk <strong class="text-[var(--rs-ok)]">+Rp {{ number_format($cfIn, 0, ',', '.') }}</strong> · Keluar <strong class="text-[var(--rs-danger)]">-Rp {{ number_format($cfOut, 0, ',', '.') }}</strong></p>
+            </div>
+            <div class="hidden sm:flex items-center gap-3">
+                <div class="rs-canvas-stage h-24 w-28">
+                    <canvas id="vaultWebgl3d" data-rois-webgl data-shape="crystal" data-mood="energy" aria-label="Model 3D Wealth Crystal interaktif"></canvas>
                 </div>
             </div>
         </div>
     </div>
-    <script>
-    window.roisTiltCard = window.roisTiltCard || function(e, el) {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        el.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`;
-    };
-    </script>
 
     @php
         $cfStats = $cashflowAnalytics['stats'];
@@ -174,7 +168,7 @@
                 <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'budget']) }}" class="nv-btn-ghost px-3 py-1.5 text-xs font-medium">
                     Ubah Limit Budget
                 </a>
-                <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'cashflows']) }}" class="nv-btn-primary px-3 py-1.5 text-xs">
+                <button type="button" onclick="openQuickCapture('cashflow')" class="rs-btn-ghost px-3 py-1.5 text-xs">
                     + Catat Transaksi
                 </a>
             </div>
@@ -328,9 +322,9 @@
             bg2: readVar('--bg2', '#151B26'),
             border2: readVar('--border2', '#314057'),
             grid: `rgba(${borderRgb}, 0.55)`,
-            text: readVar('--text', '#E6EDF5'),
-            text2: readVar('--text2', '#93A6BD'),
-            text3: readVar('--text3', '#63758C'),
+            text: readVar('--rs-ink', '#f2f4f8'),
+            text2: readVar('--rs-muted', '#98a0ae'),
+            text3: readVar('--rs-muted', '#98a0ae'),
         };
     }
 

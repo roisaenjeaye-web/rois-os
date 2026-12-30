@@ -1,4 +1,19 @@
 <div class="space-y-6">
+    <div class="rs-card rs-cinema-sheen relative overflow-hidden p-5">
+        <img src="/media/studio-command.jpg" alt="" aria-hidden="true" class="rs-media-bg opacity-35">
+        <div class="rs-media-scrim"></div>
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="rs-pill rs-pill-brass rs-mono">KINGDOM JOCKEY · SYNC</span>
+                <h2 class="mt-2 text-lg font-bold text-[var(--rs-ink)]">Operasional &amp; Omzet Bisnis</h2>
+                <p class="mt-0.5 text-xs text-[var(--rs-muted)]">Terhubung otomatis via webhook dari database <code>rok-db</code>.</p>
+            </div>
+            <form method="POST" action="{{ route('sso.launch', 'rok-db') }}" class="m-0">@csrf
+                <button type="submit" data-loading-label="Membuka…" class="rs-btn-primary px-3.5 py-2 text-xs">Buka Panel RoK (SSO) →</button>
+            </form>
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div class="nv-subcard p-4">
             <p class="text-xs text-nova-text2">Order Aktif (Open / Progress)</p>
@@ -36,7 +51,7 @@
                 </a>
             @endif
             @if ($kingdomAdminUrl !== '')
-                <a href="{{ $kingdomAdminUrl }}" target="_blank" rel="noopener" class="nv-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
+                <a href="{{ $kingdomAdminUrl }}" target="_blank" rel="noopener" class="rs-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z" />
                     </svg>
@@ -51,7 +66,7 @@
             <h3 class="font-display text-base font-bold text-nova-text">Daftar Order &amp; Event Kingdom Jockey</h3>
             <p class="text-xs text-nova-text2">Otomatis sinkron dari webhook atau input manual di Input Center</p>
         </div>
-        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'kingdom']) }}" class="nv-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
+        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'kingdom']) }}" class="rs-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />

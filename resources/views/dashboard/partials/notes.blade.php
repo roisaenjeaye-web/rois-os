@@ -22,13 +22,13 @@
                     Cari
                 </button>
             </form>
-            <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'notes']) }}" class="nv-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
+            <button type="button" onclick="openQuickCapture('note')" class="rs-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="5" x2="12" y2="19" />
                     <line x1="5" y1="12" x2="19" y2="12" />
                 </svg>
                 <span>Tulis Catatan</span>
-            </a>
+            </button>
         </div>
     </div>
 

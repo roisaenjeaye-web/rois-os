@@ -1,33 +1,33 @@
 <div class="space-y-6">
-{{-- Interactive 3D Gold Bullion (XAUUSD) Studio --}}
-    <div id="goldBullionCard" onmousemove="roisTiltCard && roisTiltCard(event,this)" onmouseleave="this.style.transform=''" class="holo-card-3d rounded-2xl border border-amber-400/30 bg-gradient-to-br from-[#231b0b] via-[#17130d] to-[#0f1118] p-5 shadow-xl">
+{{-- Interactive 3D-Tilt Gold Bullion (XAUUSD) Studio --}}
+    <div id="goldBullionCard" class="rs-card rs-cinema-sheen rs-tilt relative overflow-hidden p-5 sm:p-6">
+        <img src="/media/studio-trading.jpg" alt="XAUUSD Gold Studio" class="rs-media-bg opacity-65">
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a0b0e]/92 via-[#0a0b0e]/65 to-[#0a0b0e]/25"></div>
         <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-                <div class="gold-float flex h-14 w-20 shrink-0 items-center justify-center rounded-xl border border-amber-300/50 bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-700 text-[#1c1304] shadow-[0_10px_28px_rgba(245,158,11,0.35)]">
-                    <span class="font-mono text-xs font-extrabold tracking-widest">XAU</span>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="rs-pill rs-pill-brass rs-mono">XAU / USD</span>
+                    <span class="rs-mono text-xs text-slate-300/85">Win Rate {{ $tradeSummary['month']['win_rate'] ?? 0 }}%</span>
                 </div>
-                <div>
-                    <div class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Gold Spot Pulse &bull; Bulan Ini</div>
-                    <div class="font-display mt-0.5 text-2xl font-extrabold {{ ($tradeSummary['month']['pnl'] ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300' }}">
-                        {{ ($tradeSummary['month']['pnl'] ?? 0) >= 0 ? '+' : '' }}{{ number_format($tradeSummary['month']['pnl'] ?? 0, 2, '.', ',') }}
-                    </div>
-                    <div class="text-[11px] text-amber-100/75">Win Rate: <strong>{{ $tradeSummary['month']['win_rate'] ?? 0 }}%</strong> &bull; W:{{ $tradeSummary['month']['wins'] ?? 0 }} L:{{ $tradeSummary['month']['losses'] ?? 0 }} BE:{{ $tradeSummary['month']['bes'] ?? 0 }}</div>
+                <div class="rs-mono mt-2 text-3xl font-bold {{ ($tradeSummary['month']['pnl'] ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300' }}">
+                    {{ ($tradeSummary['month']['pnl'] ?? 0) >= 0 ? '+' : '' }}{{ number_format($tradeSummary['month']['pnl'] ?? 0, 2, '.', ',') }}
                 </div>
+                <div class="rs-mono mt-1 text-xs text-slate-300/80">W:{{ $tradeSummary['month']['wins'] ?? 0 }} · L:{{ $tradeSummary['month']['losses'] ?? 0 }} · BE:{{ $tradeSummary['month']['bes'] ?? 0 }} · {{ $trades->count() }} entri</div>
             </div>
-            <svg viewBox="0 0 180 48" class="h-12 w-40 opacity-90">
-                <polyline fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="4,38 28,28 52,32 76,18 104,22 132,10 158,15 176,6"/>
-                <circle cx="176" cy="6" r="4" fill="#fde68a"/>
+            <svg viewBox="0 0 180 48" class="h-12 w-40 opacity-90" aria-hidden="true">
+                <defs><linearGradient id="goldCurve" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#a17422"/><stop offset="100%" stop-color="#f5d285"/></linearGradient></defs>
+                <polyline fill="none" stroke="url(#goldCurve)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="4,38 28,28 52,32 76,18 104,22 132,10 158,15 176,6"/>
+                <circle cx="176" cy="6" r="3.5" fill="#f5d285"/>
             </svg>
         </div>
     </div>
-    <script>window.roisTiltCard=window.roisTiltCard||function(e,el){const r=el.getBoundingClientRect();el.style.transform=`perspective(900px) rotateY(${((e.clientX-r.left)/r.width-0.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-0.5)*8}deg)`;};</script>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h2 class="font-display text-base font-bold text-nova-text">Jurnal Trading ({{ $trades->count() }} Entri)</h2>
             <p class="text-xs text-nova-text2">Performa XAUUSD &amp; evaluasi setup mingguan / bulanan</p>
         </div>
-        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'trades']) }}" class="nv-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
+        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'trades']) }}" class="rs-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />

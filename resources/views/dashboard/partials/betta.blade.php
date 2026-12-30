@@ -1,47 +1,148 @@
 <div class="space-y-6">
-{{-- Interactive Animated Rimless Betta Aquarium --}}
+{{-- Interactive 60fps Canvas Fine-Art Betta Aquarium --}}
     @php $dueBettaCount = (int) ($todayStats['betta_due_today'] ?? 0); $aqClean = $dueBettaCount === 0; @endphp
-    <div id="bettaAquariumStage" onclick="bettaTapRipple(event,this)" class="relative cursor-pointer overflow-hidden rounded-2xl border p-5 transition {{ $aqClean ? 'border-emerald-500/30 bg-gradient-to-b from-[#071b24] via-[#09242d] to-[#07131a]' : 'border-amber-500/35 bg-gradient-to-b from-[#1f190c] via-[#261e0f] to-[#12100a]' }}" style="min-height:178px;">
-        <div class="relative z-10 flex flex-wrap items-start justify-between gap-2">
-            <div>
-                <span class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider {{ $aqClean ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300' : 'border-amber-400/40 bg-amber-500/15 text-amber-300' }}">
-                    {{ $aqClean ? '● Air Jernih & Aman' : '● ' . $dueBettaCount . ' Tank Perlu Dirawat' }}
-                </span>
-                <h3 class="font-display mt-2 text-base font-bold text-white">Interactive Betta Aquarium</h3>
-                <p class="text-[11px] text-slate-300/80">Tap kaca untuk efek riak air &amp; beri makan virtual ✨</p>
+    <div id="bettaAquariumStage" class="rs-cinema-sheen relative cursor-pointer select-none overflow-hidden rounded-2xl border {{ $aqClean ? 'border-[var(--rs-ok-border)]' : 'border-[var(--rs-warn-border)]' }} bg-[#070b10]" style="min-height:220px;">
+        <img src="/media/studio-betta.jpg" alt="Fine-art Betta Studio" class="rs-media-bg opacity-70">
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#080a0f]/88 via-[#080a0f]/45 to-[#080a0f]/25"></div>
+        <canvas id="bettaWaterCanvas" class="pointer-events-none absolute inset-0 z-[5] h-full w-full" aria-hidden="true"></canvas>
+
+        <div class="relative z-10 flex h-full min-h-[220px] flex-col justify-between p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                    <span class="rs-pill {{ $aqClean ? 'rs-pill-ok' : 'rs-pill-warn' }} backdrop-blur">
+                        {{ $aqClean ? '● Air Jernih & Aman' : '● ' . $dueBettaCount . ' Tank Perlu Dirawat' }}
+                    </span>
+                    <h3 class="mt-2.5 text-lg font-bold tracking-tight text-white">Interactive Betta Aquarium</h3>
+                    <p class="mt-0.5 text-xs text-slate-300/85">Tap atau klik kaca untuk efek riak air &amp; jatuhkan pakan virtual.</p>
+                </div>
+                <span id="bettaFeedCounter" class="rs-mono rounded-lg border border-white/15 bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-sky-200 backdrop-blur">Tap Kaca</span>
             </div>
-            <span class="rounded-xl border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-white">Tap Kaca</span>
+            <div class="flex items-center justify-between text-[11px] text-slate-300/75">
+                <span class="rs-mono">LIVE WATER SIM · 60FPS</span>
+                <span>{{ $bettaSchedules->where('is_active', true)->count() }} tank aktif dipantau</span>
+            </div>
         </div>
-        <svg viewBox="0 0 600 110" class="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full" preserveAspectRatio="xMidYMax slice">
-            <g class="aq-plant" fill="none" stroke="{{ $aqClean ? '#10b981' : '#84cc16' }}" stroke-width="5" stroke-linecap="round" opacity="0.5">
-                <path d="M40 110 Q32 76 48 44"/><path d="M64 110 Q74 72 56 36"/>
-                <path d="M530 110 Q522 76 540 42"/><path d="M558 110 Q568 74 548 38"/>
-            </g>
-            <g fill="#a5f3fc">
-                <circle class="aq-bubble" cx="95" cy="108" r="3" style="animation-delay:0s"/>
-                <circle class="aq-bubble" cx="115" cy="108" r="2" style="animation-delay:1.4s"/>
-                <circle class="aq-bubble" cx="485" cy="108" r="3.5" style="animation-delay:0.8s"/>
-                <circle class="aq-bubble" cx="505" cy="108" r="2.2" style="animation-delay:2.1s"/>
-            </g>
-            <g transform="translate(235,34)"><g class="betta-fish-anim">
-                <path class="betta-tail-anim" d="M36 22 Q72 2 84 22 Q76 46 36 32 Z" fill="url(#bTail)" opacity="0.9"/>
-                <defs><linearGradient id="bTail" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
-                <ellipse cx="26" cy="26" rx="18" ry="10" fill="#4f46e5"/>
-                <path d="M18 18 Q28 4 42 16" fill="#818cf8" opacity="0.85"/>
-                <path d="M18 34 Q28 46 40 34" fill="#ec4899" opacity="0.75"/>
-                <circle cx="14" cy="24" r="2" fill="#ffffff"/><circle cx="13.5" cy="24" r="1" fill="#09090b"/>
-            </g>
-                </g></svg>
     </div>
     <script>
-    window.bettaTapRipple = function(e, el) {
-        const r = el.getBoundingClientRect();
-        const dot = document.createElement('span');
-        dot.className = 'aq-ripple';
-        dot.style.cssText = 'position:absolute;width:44px;height:44px;border-radius:999px;border:2px solid rgba(165,243,252,0.85);left:'+(e.clientX-r.left-22)+'px;top:'+(e.clientY-r.top-22)+'px;';
-        el.appendChild(dot);
-        setTimeout(() => dot.remove(), 900);
-    };
+    (function initBettaAquarium() {
+        const stage = document.getElementById('bettaAquariumStage');
+        const canvas = document.getElementById('bettaWaterCanvas');
+        const badge = document.getElementById('bettaFeedCounter');
+        if (!stage || !canvas) return;
+        const ctx = canvas.getContext('2d');
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let w = 600, h = 220, dpr = 1, taps = 0;
+
+        function resize() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const r = stage.getBoundingClientRect();
+            w = Math.max(200, Math.round(r.width));
+            h = Math.max(180, Math.round(r.height));
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+
+        const bubbles = Array.from({ length: 24 }, (_, i) => ({
+            x: ((i * 73) % 100) / 100,
+            y: Math.random(),
+            r: 1.4 + (i % 4) * 0.9,
+            vy: 0.0014 + (i % 5) * 0.00045,
+            sway: Math.random() * Math.PI * 2
+        }));
+        const ripples = [];
+        const pellets = [];
+
+        window.bettaTapRipple = function(e) {
+            const r = stage.getBoundingClientRect();
+            const x = e.clientX - r.left, y = e.clientY - r.top;
+            ripples.push({ x, y, r: 6, maxR: 72, a: 0.92 }, { x, y, r: 2, maxR: 46, a: 0.65 });
+            for (let i = 0; i < 4; i++) {
+                pellets.push({
+                    x: x + (Math.random() - 0.5) * 26,
+                    y: y + (Math.random() - 0.5) * 10,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: 0.45 + Math.random() * 0.55,
+                    a: 1,
+                    r: 2.1 + Math.random() * 1.1
+                });
+            }
+            taps++;
+            if (badge) badge.textContent = `Pakan +${taps} ✓`;
+        };
+        stage.addEventListener('click', window.bettaTapRipple);
+
+        function draw(t) {
+            ctx.clearRect(0, 0, w, h);
+
+            // Subtle underwater caustic light rays
+            for (let i = 0; i < 3; i++) {
+                const rx = w * (0.28 + i * 0.25) + Math.sin(t * 0.0005 + i) * 24;
+                const g = ctx.createLinearGradient(rx, 0, rx - 40, h);
+                g.addColorStop(0, 'rgba(132, 180, 255, 0.08)');
+                g.addColorStop(1, 'rgba(132, 180, 255, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.moveTo(rx - 22, 0); ctx.lineTo(rx + 28, 0);
+                ctx.lineTo(rx - 15, h); ctx.lineTo(rx - 75, h);
+                ctx.closePath(); ctx.fill();
+            }
+
+            // Rising swaying micro-bubbles
+            for (const b of bubbles) {
+                if (!reduced) {
+                    b.y -= b.vy;
+                    if (b.y < -0.05) { b.y = 1.05; b.x = Math.random(); }
+                }
+                const bx = b.x * w + Math.sin(t * 0.002 + b.sway) * 7;
+                const by = b.y * h;
+                ctx.beginPath();
+                ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.48)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(224, 242, 254, 0.25)';
+                ctx.fill();
+            }
+
+            // Expanding concentric water ripples
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const rp = ripples[i];
+                rp.r += 1.9;
+                rp.a *= 0.94;
+                if (rp.a < 0.03 || rp.r > rp.maxR) { ripples.splice(i, 1); continue; }
+                ctx.beginPath();
+                ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(147, 197, 253, ${rp.a.toFixed(2)})`;
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+            }
+
+            // Floating champagne food pellets
+            for (let i = pellets.length - 1; i >= 0; i--) {
+                const pl = pellets[i];
+                pl.x += pl.vx + Math.sin(t * 0.006 + i) * 0.18;
+                pl.y += pl.vy;
+                pl.vy *= 0.985;
+                pl.a -= 0.009;
+                if (pl.a <= 0.02 || pl.y > h) { pellets.splice(i, 1); continue; }
+                ctx.beginPath();
+                ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(212, 168, 83, ${pl.a.toFixed(2)})`;
+                ctx.fill();
+            }
+        }
+
+        draw(performance.now());
+        if (!reduced) {
+            (function loop(now) {
+                if (!document.hidden && canvas.isConnected) draw(now);
+                requestAnimationFrame(loop);
+            })(performance.now());
+        }
+    })();
     </script>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -49,7 +150,7 @@
             <h2 class="font-display text-base font-bold text-nova-text">Jadwal Perawatan Cupang ({{ $bettaSchedules->where('is_active', true)->count() }} Tank Aktif)</h2>
             <p class="text-xs text-nova-text2">Pantau ganti air, puasa, karantina, &amp; panen jentik harian</p>
         </div>
-        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'betta']) }}" class="nv-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
+        <a href="{{ route('dashboard', ['tab' => 'input', 'section' => 'betta']) }}" class="rs-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs">
             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
