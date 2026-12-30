@@ -152,11 +152,7 @@
                 <span class="truncate text-xs font-medium text-[var(--rs-muted)]">Owner</span>
             </div>
             <div class="flex items-center gap-1">
-                <button type="button" onclick="window.roisToggleTheme && window.roisToggleTheme()" title="Ganti Tema" aria-label="Ganti tema gelap atau terang"
-                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--rs-muted)] transition hover:bg-[var(--rs-surface-2)] hover:text-[var(--rs-ink)]">
-                    <span class="theme-icon-sun" aria-hidden="true"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
-                    <span class="theme-icon-moon" aria-hidden="true"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
-                </button>
+                
                 <form method="POST" action="{{ route('logout') }}" class="m-0">@csrf
                     <button type="submit" title="Keluar" aria-label="Keluar dari sesi"
                             class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--rs-muted)] transition hover:bg-[var(--rs-danger-soft)] hover:text-[var(--rs-danger)]">

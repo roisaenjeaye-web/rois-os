@@ -40,13 +40,27 @@
                         <span class="nv-burger-line nv-burger-bot"></span>
                     </button>
                     <div class="flex min-w-0 items-center gap-2 text-sm">
-                        <span class="hidden text-[var(--rs-subtle)] sm:inline">Personal OS</span>
-                        <span class="hidden text-[var(--rs-subtle)] sm:inline">/</span>
+                        <span class="hidden whitespace-nowrap text-[var(--rs-subtle)] sm:inline xl:hidden">Personal OS</span>
+                        <span class="hidden text-[var(--rs-subtle)] sm:inline xl:hidden">/</span>
                         <h1 class="m-0 truncate text-sm font-bold text-[var(--rs-ink)] sm:text-base">{{ $pageMeta['title'] }}</h1>
                     </div>
                 </div>
 
+                <nav class="rt-pill-nav hidden xl:inline-flex" aria-label="Navigasi Cepat Personal">
+                    <a href="{{ route('dashboard', ['tab' => 'overview']) }}" class="rt-pill-link {{ $activeTab === 'overview' ? 'is-active' : '' }}">Overview</a>
+                    <a href="{{ route('dashboard', ['tab' => 'tasks']) }}" class="rt-pill-link {{ $activeTab === 'tasks' ? 'is-active' : '' }}">Tugas</a>
+                    <a href="{{ route('dashboard', ['tab' => 'cashflows']) }}" class="rt-pill-link {{ $activeTab === 'cashflows' ? 'is-active' : '' }}">Cashflow</a>
+                    <a href="{{ route('dashboard', ['tab' => 'trades']) }}" class="rt-pill-link {{ $activeTab === 'trades' ? 'is-active' : '' }}">Trading</a>
+                    <a href="{{ route('dashboard', ['tab' => 'betta']) }}" class="rt-pill-link {{ $activeTab === 'betta' ? 'is-active' : '' }}">Cupang</a>
+                    <a href="{{ route('dashboard', ['tab' => 'goals']) }}" class="rt-pill-link {{ $activeTab === 'goals' ? 'is-active' : '' }}">AI Coach</a>
+                </nav>
+
                 <div class="flex shrink-0 items-center gap-2">
+                    <button type="button" onclick="window.roisToggleTheme && window.roisToggleTheme()" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema"
+                            class="rs-btn-ghost h-8 w-8 rounded-full p-0 inline-flex items-center justify-center">
+                        <svg class="theme-icon-sun h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+                        <svg class="theme-icon-moon h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+                    </button>
                     <span class="hidden items-center gap-2 rounded-lg border border-[var(--rs-border)] bg-[var(--rs-surface-1)] px-2.5 py-1.5 text-[11px] text-[var(--rs-muted)] xl:inline-flex">
                         <span class="rs-mono">{{ $now->format('d M · H:i') }} WIB</span>
                         <span class="opacity-30">|</span>
