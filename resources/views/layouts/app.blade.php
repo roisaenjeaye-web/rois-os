@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id" class="dark" data-app="rois-os">
+<html lang="id" data-theme="light" data-app="rois-os">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta id="metaThemeColor" name="theme-color" content="#0a0b0e">
+    <meta id="metaThemeColor" name="theme-color" content="#f8fafd">
     <title>@if($errors->any())Error: @endif @yield('title', 'rois-os — Personal & Command Studio')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
         (function () {
             try {
                 const savedTheme = localStorage.getItem('rois_theme');
-                const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark';
+                const theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'light';
                 document.documentElement.classList.toggle('dark', theme === 'dark');
                 document.documentElement.dataset.theme = theme;
                 const meta = document.getElementById('metaThemeColor');
@@ -23,7 +23,7 @@
             } catch (e) {}
         })();
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Urbanist:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/shared/rois-tokens.css?v=20261229v3">
     <link rel="stylesheet" href="/shared/rois-shell.css?v=20261229v4">
     <link rel="stylesheet" href="/shared/rois-mobile.css?v=20261229m2">
@@ -87,6 +87,7 @@
         .muscle-zone:hover, .muscle-zone.is-selected { opacity: 1; filter: drop-shadow(0 0 8px rgba(88,153,255,0.65)); }
     </style>
     <link rel="stylesheet" href="/css/rois-studio.css?v=20261230w3">
+    <link rel="stylesheet" href="/css/rois-telemetry-v2.css?v=20261230v3">
 </head>
 <body data-app="rois-os" id="rois-body" class="min-h-screen antialiased selection:bg-[var(--rs-signal-soft)] selection:text-[var(--rs-ink)]">
     <a href="#rois-main-content" class="rois-skip-link">Lewati ke konten utama</a>
@@ -211,6 +212,7 @@
     <script src="/js/rois-ux.js?v=20261230w1"></script>
     <script src="/js/rois-webgl-3d.js?v=20261230w4"></script>
     <script src="/js/rois-canvas-3d.js?v=20261230w1"></script>
+    <script src="/js/rois-telemetry-lab.js?v=20261230v3"></script>
     <script src="/shared/rois-shell.js?v=20261229m4"></script>
     <script>
         window.toggleSidebarCollapse = function () {

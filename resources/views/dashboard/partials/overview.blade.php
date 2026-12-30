@@ -14,6 +14,33 @@
         $scoreColor = $engagement['daily_score'] >= 80 ? 'var(--rs-ok)' : ($engagement['daily_score'] >= 50 ? 'var(--rs-signal)' : 'var(--rs-warn)');
     @endphp
 
+    {{-- MODULE 00: CORNER-BRACKET PERSONAL QUICK CAPTURE BAR --}}
+    <section class="rt-cmd-frame rs-enter rs-d1" aria-label="Quick Command Personal OS">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="rt-num-badge">00</span>
+                <span class="rs-mono text-xs font-bold text-[var(--rs-ink)]">Catat tugas, pengeluaran, atau lompat ke modul dalam 1 detik.</span>
+            </div>
+            <span class="rt-live-tag"><span data-wib-clock>LIVE WIB</span></span>
+        </div>
+
+        <form id="rtQuickCmdForm" data-strip-mode="personal" class="rt-prompt-row">
+            <div class="rt-prompt-input-wrap">
+                <span class="rs-mono text-xs font-bold text-[var(--rs-signal)]">&gt;</span>
+                <input id="rtQuickCmdInput" type="text" placeholder="Tulis tugas baru lalu Enter — atau ketik: cupang, trading, kas, server…" autocomplete="off" />
+            </div>
+            <button type="submit" class="rs-btn-primary shrink-0 px-4 py-2.5 text-xs">→ Catat</button>
+        </form>
+
+        <div class="rt-dollar-chips">
+            <button type="button" onclick="window.openQuickCapture && openQuickCapture('task')" class="rt-dollar-chip"><span class="sym">$</span> + tugas baru</button>
+            <button type="button" onclick="window.openQuickCapture && openQuickCapture('cashflow')" class="rt-dollar-chip"><span class="sym">$</span> + catat kas</button>
+            <a href="{{ route('dashboard', ['tab' => 'betta']) }}" class="rt-dollar-chip"><span class="sym">$</span> buka akuarium cupang</a>
+            <a href="{{ route('dashboard', ['tab' => 'trades']) }}" class="rt-dollar-chip"><span class="sym">$</span> jurnal xau/usd</a>
+            <a href="{{ route('command.overview') }}" class="rt-dollar-chip"><span class="sym">$</span> live server telemetry</a>
+        </div>
+    </section>
+
     {{-- Row 1: Editorial Studio Hero + Living 3D Focus Orb & Pomodoro --}}
     <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div class="rs-card rs-spotlight rs-cinema-sheen rs-enter rs-d1 relative flex flex-col justify-between gap-6 overflow-hidden p-6 lg:col-span-7">

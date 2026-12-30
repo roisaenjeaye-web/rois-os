@@ -16,13 +16,27 @@
                         <span class="nv-burger-line nv-burger-top"></span><span class="nv-burger-line nv-burger-mid"></span><span class="nv-burger-line nv-burger-bot"></span>
                     </button>
                     <div class="flex min-w-0 items-center gap-2 text-sm">
-                        <span class="hidden text-[var(--rs-subtle)] sm:inline">Command</span>
-                        <span class="hidden text-[var(--rs-subtle)] sm:inline">/</span>
+                        <span class="hidden whitespace-nowrap text-[var(--rs-subtle)] sm:inline xl:hidden">Command</span>
+                        <span class="hidden text-[var(--rs-subtle)] sm:inline xl:hidden">/</span>
                         <h1 class="m-0 truncate text-sm font-bold text-[var(--rs-ink)] sm:text-base">@yield('page_title', 'Overview')</h1>
                     </div>
                 </div>
 
+                @php $curCmd = request()->route()?->getName() ?? ''; @endphp
+                <nav class="rt-pill-nav hidden xl:inline-flex" aria-label="Navigasi Cepat Command">
+                    <a href="{{ route('command.overview') }}" class="rt-pill-link {{ $curCmd === 'command.overview' ? 'is-active' : '' }}">Overview</a>
+                    <a href="{{ route('command.vps') }}" class="rt-pill-link {{ $curCmd === 'command.vps' ? 'is-active' : '' }}">VPS &amp; Docker</a>
+                    <a href="{{ route('command.security') }}" class="rt-pill-link {{ $curCmd === 'command.security' ? 'is-active' : '' }}">Security</a>
+                    <a href="{{ route('command.ops') }}" class="rt-pill-link {{ $curCmd === 'command.ops' ? 'is-active' : '' }}">Ops &amp; DR</a>
+                    <a href="{{ route('command.developer') }}" class="rt-pill-link {{ $curCmd === 'command.developer' ? 'is-active' : '' }}">API Docs</a>
+                </nav>
+
                 <div class="flex shrink-0 items-center gap-2">
+                    <button type="button" onclick="window.roisToggleTheme && window.roisToggleTheme()" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema"
+                            class="rs-btn-ghost h-8 w-8 rounded-full p-0 inline-flex items-center justify-center">
+                        <svg class="theme-icon-sun h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+                        <svg class="theme-icon-moon h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+                    </button>
                     <span id="roisLivePill" class="rs-pill rs-pill-warn rs-mono">● Connecting…</span>
                     <button type="button" onclick="window.roisOpenCmdPalette && window.roisOpenCmdPalette()"
                             class="rs-btn-ghost hidden items-center gap-2 px-3 py-1.5 text-xs sm:inline-flex">
@@ -30,7 +44,7 @@
                         <span class="text-[var(--rs-muted)]">Cari…</span>
                         <kbd class="rs-mono rounded border border-[var(--rs-border-strong)] bg-[var(--rs-surface-2)] px-1.5 py-0.5 text-[10px] text-[var(--rs-subtle)]">Ctrl K</kbd>
                     </button>
-                    @yield('cmd_primary_cta')
+                    <span class="hidden sm:inline-flex">@yield('cmd_primary_cta')</span>
                 </div>
             </div>
         </header>
