@@ -86,12 +86,12 @@
     let dragging = false, lx = 0, ly = 0;
     let pointerX = 0, pointerY = 0;
 
-    canvas.style.cursor = 'grab';
+    canvas.style.cursor = 'grab'; canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', (e) => {
       dragging = true; lx = e.clientX; ly = e.clientY;
       canvas.style.cursor = 'grabbing';
     });
-    window.addEventListener('pointerup', () => { dragging = false; canvas.style.cursor = 'grab'; });
+    window.addEventListener('pointerup', () => { dragging = false; canvas.style.cursor = 'grab'; canvas.style.touchAction = 'none'; });
     window.addEventListener('pointermove', (e) => {
       const r = canvas.getBoundingClientRect();
       pointerX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
@@ -109,7 +109,7 @@
       const pal = palette();
       ctx.clearRect(0, 0, w, h);
 
-      if (!dragging && !REDUCED) {
+      if (!dragging) {
         ry += 0.0038 + vy * 0.92;
         rx += (0.28 + pointerY * 0.18 - rx) * 0.03 + vx * 0.92;
         vx *= 0.9; vy *= 0.94;
@@ -464,7 +464,7 @@
       draw(performance.now());
     });
 
-    if (REDUCED || instances.length === 0) return;
+    if (instances.length === 0) return;
 
     function loop(t) {
       if (!document.hidden) {

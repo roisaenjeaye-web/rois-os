@@ -72,7 +72,7 @@
             taps++;
             if (badge) badge.textContent = `Pakan +${taps} ✓`;
         };
-        stage.addEventListener('click', window.bettaTapRipple);
+        stage.addEventListener('pointerdown', window.bettaTapRipple, { passive: true });
 
         function draw(t) {
             ctx.clearRect(0, 0, w, h);
@@ -92,10 +92,8 @@
 
             // Rising swaying micro-bubbles
             for (const b of bubbles) {
-                if (!reduced) {
-                    b.y -= b.vy;
-                    if (b.y < -0.05) { b.y = 1.05; b.x = Math.random(); }
-                }
+                b.y -= b.vy * (reduced ? 0.45 : 1);
+                if (b.y < -0.05) { b.y = 1.05; b.x = Math.random(); }
                 const bx = b.x * w + Math.sin(t * 0.002 + b.sway) * 7;
                 const by = b.y * h;
                 ctx.beginPath();
@@ -136,12 +134,10 @@
         }
 
         draw(performance.now());
-        if (!reduced) {
-            (function loop(now) {
-                if (!document.hidden && canvas.isConnected) draw(now);
-                requestAnimationFrame(loop);
-            })(performance.now());
-        }
+        (function loop(now) {
+            if (!document.hidden && canvas.isConnected) draw(now);
+            requestAnimationFrame(loop);
+        })(performance.now());
     })();
     </script>
 

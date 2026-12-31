@@ -62,9 +62,14 @@
 
         <div class="rs-enter mx-auto my-8 w-full max-w-sm">
             {{-- Mobile Interactive 3D Stage --}}
-            <div class="rs-canvas-stage relative mb-6 h-40 w-full overflow-hidden lg:hidden">
+            <div data-3d-scope class="rs-canvas-stage relative mb-6 h-48 w-full overflow-hidden bg-[#0b1120] lg:hidden">
                 <img src="/media/studio-login.jpg" alt="" aria-hidden="true" class="rs-media-bg opacity-45">
-                <canvas data-rois-webgl data-shape="toroid" class="relative z-10" aria-label="Model 3D interaktif"></canvas>
+                <canvas id="loginWebgl3dMobile" data-rois-webgl data-shape="toroid" data-mood="cobalt" class="relative z-10" aria-label="Model 3D interaktif"></canvas>
+                <div class="rs-chip-group absolute bottom-2 right-2 z-20" role="group" aria-label="Pilih bentuk 3D">
+                    <button type="button" data-3d-shape="toroid" data-3d-target="loginWebgl3dMobile" class="rs-chip-btn is-active">Toroid</button>
+                    <button type="button" data-3d-shape="crystal" data-3d-target="loginWebgl3dMobile" class="rs-chip-btn">Crystal</button>
+                    <button type="button" data-3d-shape="liquid" data-3d-target="loginWebgl3dMobile" class="rs-chip-btn">Liquid</button>
+                </div>
             </div>
 
             <div class="mb-6">

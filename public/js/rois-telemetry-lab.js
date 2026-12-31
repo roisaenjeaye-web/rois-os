@@ -2,6 +2,19 @@
 (function () {
   'use strict';
 
+    if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      var rad = typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0);
+      this.moveTo(x + rad, y);
+      this.arcTo(x + w, y, x + w, y + h, rad);
+      this.arcTo(x + w, y + h, x, y + h, rad);
+      this.arcTo(x, y + h, x, y, rad);
+      this.arcTo(x, y, x + w, y, rad);
+      this.closePath();
+      return this;
+    };
+  }
+
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function isDark() {
@@ -225,13 +238,11 @@
     }
 
     draw(performance.now());
-    if (!REDUCED) {
-      function loop(now) {
-        if (!document.hidden && canvas.isConnected) draw(now);
-        requestAnimationFrame(loop);
-      }
+    function loop(now) {
+      if (!document.hidden && canvas.isConnected) draw(REDUCED ? now * 0.45 : now);
       requestAnimationFrame(loop);
     }
+    requestAnimationFrame(loop);
 
     // Hook into SSE stream so real server ticks fire fresh live packets
     if (window.roisStream && typeof window.roisStream.subscribe === 'function') {

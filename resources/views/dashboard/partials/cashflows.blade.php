@@ -21,7 +21,7 @@
                 <p class="rs-mono mt-2 text-3xl font-bold tracking-tight text-[var(--rs-ink)]">Rp {{ number_format($cfBal, 0, ',', '.') }}</p>
                 <p class="rs-mono mt-1.5 text-xs text-[var(--rs-muted)]">30H Masuk <strong class="text-[var(--rs-ok)]">+Rp {{ number_format($cfIn, 0, ',', '.') }}</strong> · Keluar <strong class="text-[var(--rs-danger)]">-Rp {{ number_format($cfOut, 0, ',', '.') }}</strong></p>
             </div>
-            <div class="hidden sm:flex items-center gap-3">
+            <div class="flex items-center gap-3 shrink-0">
                 <div class="rs-canvas-stage h-24 w-28">
                     <canvas id="vaultWebgl3d" data-rois-webgl data-shape="crystal" data-mood="energy" aria-label="Model 3D Wealth Crystal interaktif"></canvas>
                 </div>

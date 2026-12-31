@@ -22,7 +22,7 @@
                 <p class="mt-1 text-xs text-[var(--rs-muted)]"><strong class="text-[var(--rs-ink)]">{{ $gActive }}</strong> goal aktif · <strong class="text-[var(--rs-ok)]">{{ $gDone }}</strong> goal selesai</p>
             </div>
         </div>
-        <div class="hidden sm:block rs-canvas-stage h-24 w-28">
+        <div class="rs-canvas-stage h-24 w-28 shrink-0">
             <canvas id="goalsWebgl3d" data-rois-webgl data-shape="liquid" data-mood="deep" aria-label="Model 3D Liquid Sphere Goals"></canvas>
         </div>
     </div>

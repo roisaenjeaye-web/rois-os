@@ -77,7 +77,7 @@
 
         <div class="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
             {{-- 3D Flip + Tilt Anatomical Stage --}}
-            <div class="workout-3d-stage flex flex-col items-center justify-center rounded-2xl border border-nova-border bg-[#0c0d13] p-5 lg:col-span-5" onmousemove="w3dTilt(event,this)" onmouseleave="w3dResetTilt(this)">
+            <div class="workout-3d-stage flex flex-col items-center justify-center rounded-2xl border border-nova-border bg-[#0c0d13] p-5 lg:col-span-5" onpointermove="w3dTilt(event,this)" ontouchmove="w3dTilt(event,this)" onpointerleave="w3dResetTilt(this)" ontouchend="w3dResetTilt(this)">
                 <div id="w3dCard" class="workout-3d-card w-full max-w-[260px]" style="height:360px;">
                     {{-- FRONT FACE --}}
                     <div class="workout-3d-face flex h-full w-full items-center justify-center">
@@ -230,8 +230,9 @@
             const card = document.getElementById('w3dCard');
             if (!card) return;
             const r = el.getBoundingClientRect();
-            const dx = (e.clientX - r.left) / r.width - 0.5;
-            const dy = (e.clientY - r.top) / r.height - 0.5;
+            const pt = (e.touches && e.touches[0]) ? e.touches[0] : e;
+            const dx = (pt.clientX - r.left) / Math.max(1, r.width) - 0.5;
+            const dy = (pt.clientY - r.top) / Math.max(1, r.height) - 0.5;
             const base = card.classList.contains('is-back') ? 180 : 0;
             card.style.transform = `rotateY(${base + dx * 18}deg) rotateX(${-dy * 12}deg)`;
         };
